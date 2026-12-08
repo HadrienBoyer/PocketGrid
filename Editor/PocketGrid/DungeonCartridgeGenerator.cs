@@ -1,17 +1,15 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
-using TappyTale.GameEditor.Data;
-using TappyTale.Runtime;
-using TappyTale.Runtime.PocketGrid;
-using TappyTale.Runtime.Prototype;
+using PocketGrid.Data;
+using PocketGrid.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-namespace TappyTale.PocketGrid
+namespace PocketGrid.Editor
 {
     /// <summary>
     /// Autonomous 1-click generator for PocketGrid's flagship duo:
@@ -325,6 +323,11 @@ namespace TappyTale.PocketGrid
             // 9. Wire the Shared GameDatabase
             var db = PocketGridMediaSynth.GetOrCreateIdentified<GameDatabase>(DatabasePath);
             db.gameTitle = "PocketGrid Dungeon";
+            db.description = "Single-screen Zelda-style dungeon. Edit once, play in 2D Retro or 3D Remix!";
+            db.cartridgeMode = CartridgeMode.Dungeon2D3D;
+            db.scene2DPath = Scene2DPath;
+            db.scene3DPath = Scene3DPath;
+            db.thumbnailPath = Thumb2DPath;
             db.levels.Clear();
             db.levels.Add(room);
             db.players.Clear();
@@ -406,8 +409,8 @@ namespace TappyTale.PocketGrid
             var feedbackPool = gmGo.AddComponent<FeedbackPoolPlayer>();
             feedbackPool.SetChannels(feedbackEvents, audioEvents);
 
-            var hud = gmGo.AddComponent<PrototypeHudController>();
-            hud.ConfigureReferences(levelEvents, feedbackEvents, palette, gm);
+            var hud = gmGo.AddComponent<PocketGridHud>();
+            hud.ConfigureReferences(gm, playerData.coins, playerData.health, playerData.keys, levelEvents, puzzleMode: false);
 
             // Camera
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -563,7 +566,7 @@ namespace TappyTale.PocketGrid
             go.AddComponent<HotspotRuntimeBinding>();
             go.AddComponent<TransformPunch>();
             go.AddComponent<HitFlashEffect>();
-            var ctrl = go.AddComponent<PrototypePlayerController>();
+            var ctrl = go.AddComponent<Dungeon3DPlayerController>();
             ctrl.ConfigureReferences(set, fb, pal);
             return PocketGridMediaSynth.SavePrefabAndDestroy(go, path);
         }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     /// <summary>
     /// Grid-authored solid wall, pillar, torch, or decorative prop block.

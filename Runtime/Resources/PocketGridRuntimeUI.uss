@@ -1,0 +1,229 @@
+:root {
+    --pg-bg-deep: rgba(11, 16, 22, 0.94);
+    --pg-bg-bar: rgba(16, 22, 20, 0.88);
+    --pg-bg-card: rgba(18, 25, 22, 0.96);
+    --pg-border: rgba(220, 222, 212, 0.16);
+    --pg-accent: #F36B3F;
+    --pg-gold: #FFCF61;
+    --pg-mint: #63D99B;
+    --pg-text: #F5F3ED;
+    --pg-muted: #B8C4C0;
+}
+
+.pg-overlay-root,
+.tt-overlay-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: var(--pg-text);
+}
+
+/* PocketGrid Lite HUD */
+.pg-hud-topbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 48px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 20px;
+    padding-right: 20px;
+    background-color: var(--pg-bg-bar);
+    border-bottom-width: 2px;
+    border-bottom-color: var(--pg-accent);
+}
+
+.pg-hud-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--pg-text);
+}
+
+.pg-hud-stats {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: var(--pg-text);
+    -unity-text-align: middle-right;
+}
+
+.pg-hud-controls {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 10px;
+    font-size: 13px;
+    color: rgba(215, 226, 220, 0.85);
+}
+
+/* Mini Pause & End-State Overlay */
+.pg-modal-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 12, 11, 0.72);
+    align-items: center;
+    justify-content: center;
+}
+
+.pg-modal-card {
+    width: 380px;
+    max-width: 90%;
+    padding: 24px;
+    background-color: var(--pg-bg-card);
+    border-width: 1px;
+    border-color: var(--pg-border);
+    border-top-width: 4px;
+    border-top-color: var(--pg-accent);
+    border-radius: 8px;
+    align-items: stretch;
+}
+
+.pg-modal-title {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: var(--pg-text);
+    -unity-text-align: middle-center;
+    margin-bottom: 8px;
+}
+
+.pg-modal-sub {
+    font-size: 15px;
+    color: var(--pg-muted);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: 18px;
+}
+
+.pg-modal-btn {
+    height: 38px;
+    margin-top: 8px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 1px;
+    border-color: var(--pg-border);
+    border-radius: 6px;
+    color: var(--pg-text);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.pg-modal-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.pg-modal-btn-primary {
+    background-color: var(--pg-accent);
+    border-color: var(--pg-accent);
+    color: #161A18;
+}
+
+.pg-modal-btn-primary:hover {
+    background-color: #FF8259;
+}
+
+.pg-modal-slider-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    margin-bottom: 6px;
+}
+
+/* Feedback Presenter */
+.tt-feedback-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+.tt-floating-label {
+    position: absolute;
+    width: 260px;
+    font-size: 26px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: rgba(5, 6, 10, 0.92);
+    color: #FFFFFF;
+}
+
+.tt-toast-anchor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding-top: 64px;
+    padding-bottom: 48px;
+    padding-left: 24px;
+    padding-right: 24px;
+    align-items: center;
+    justify-content: center;
+}
+
+.tt-toast-pos-top {
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.tt-toast-pos-bottom {
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.tt-toast-pos-left {
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.tt-toast-pos-right {
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.tt-toast-pos-center {
+    justify-content: center;
+    align-items: center;
+}
+
+.tt-toast {
+    width: 560px;
+    max-width: 92%;
+    min-height: 70px;
+    background-color: var(--pg-bg-card);
+    border-width: 1px;
+    border-color: var(--pg-border);
+    border-radius: 6px;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+}
+
+.tt-toast-accent {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4px;
+    background-color: var(--pg-gold);
+}
+
+.tt-toast-message {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--pg-text);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    padding-top: 16px;
+    padding-bottom: 14px;
+    padding-left: 20px;
+    padding-right: 20px;
+}

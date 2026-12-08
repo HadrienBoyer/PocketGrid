@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace TappyTale.Runtime.PocketGrid
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Funky grid-stepped Sokoban controller for Cartridge 3: SokoBanana!
@@ -138,7 +138,7 @@ namespace TappyTale.Runtime.PocketGrid
         private void Update()
         {
             if (won || heroTransform == null || activeLevel == null) return;
-            if (gameManager != null && (gameManager.PrototypeInputBlocked || gameManager.DialogueBlocksPlayer)) return;
+            if (gameManager != null && gameManager.InputBlocked) return;
 
             if (moveCooldown > 0f)
             {

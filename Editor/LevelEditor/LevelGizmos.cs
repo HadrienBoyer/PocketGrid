@@ -1,10 +1,9 @@
-using TappyTale.EditorStudio;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace TappyTale.LevelEditor
+namespace PocketGrid.Editor
 {
     internal static class LevelGizmos
     {

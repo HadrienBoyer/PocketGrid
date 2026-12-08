@@ -1,7 +1,7 @@
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 
-namespace TappyTale.Runtime
+namespace PocketGrid.Runtime
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/HotspotRuntimeSet.png")]
     [CreateAssetMenu(menuName = "PocketGrid/Runtime Sets/Hotspot Runtime Set")]

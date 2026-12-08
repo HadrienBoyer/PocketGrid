@@ -1,9 +1,9 @@
 using System.Collections;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace TappyTale.Runtime.PocketGrid
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Retro Zelda-inspired top-down 2D player controller on the XZ grid plane.
@@ -53,9 +53,7 @@ namespace TappyTale.Runtime.PocketGrid
 
         private readonly Collider[] hitBuffer = new Collider[16];
 
-        private bool InputBlocked => SceneFlow.IsLoading ||
-            (selfBinding != null && selfBinding.Manager != null &&
-             (selfBinding.Manager.PrototypeInputBlocked || selfBinding.Manager.DialogueBlocksPlayer));
+        private bool InputBlocked => selfBinding != null && selfBinding.Manager != null && selfBinding.Manager.InputBlocked;
 
         public void ConfigureReferences(HotspotRuntimeSet set, FeedbackEventChannel feedback, PrototypeFeedbackPaletteSO palette)
         {

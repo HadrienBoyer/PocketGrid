@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     public abstract class IdentifiedAsset : ScriptableObject
     {

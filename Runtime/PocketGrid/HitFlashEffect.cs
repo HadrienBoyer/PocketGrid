@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TappyTale.Runtime.PocketGrid
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Lightweight MaterialPropertyBlock white hit-flash and retro invulnerability blink

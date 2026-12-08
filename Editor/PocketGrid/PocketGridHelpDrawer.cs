@@ -1,12 +1,11 @@
 #if UNITY_EDITOR
 using System;
-using TappyTale.EditorStudio;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace TappyTale.PocketGrid
+namespace PocketGrid.Editor
 {
     /// <summary>
     /// Built-in clickable Interactive Guide window for PocketGrid Lite.
@@ -123,8 +122,8 @@ namespace TappyTale.PocketGrid
             var actions = new VisualElement();
             actions.AddToClassList("ttgs-row");
             actions.style.marginTop = 8;
-            actions.Add(StudioBrand.Button("Open Cartridge Hub", PocketGridHubWindow.Open, true));
-            actions.Add(StudioBrand.Button("Open Map Blockout", () => PocketGridMapWindow.Open()));
+            actions.Add(StudioBrand.Button("Open Cartridge Hub", PocketGridStudioWindow.OpenHub, true));
+            actions.Add(StudioBrand.Button("Open Map Blockout", PocketGridStudioWindow.OpenMap));
             guideContentHost.Add(actions);
         }
 
@@ -213,55 +212,6 @@ namespace TappyTale.PocketGrid
             var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(sheetPath);
             if (sheet != null && !root.styleSheets.Contains(sheet))
                 root.styleSheets.Add(sheet);
-        }
-
-        internal static VisualElement BuildModeNavBar(string activeMode, Action onPlay2D = null, Action onPlay3D = null)
-        {
-            var bar = new VisualElement();
-            bar.AddToClassList("pg-nav-bar");
-
-            var brand = new VisualElement();
-            brand.AddToClassList("pg-brand-pill");
-            brand.Add(StudioBrand.Label("POCKETGRID", "pg-brand-title", StudioBrand.Heading));
-            bar.Add(brand);
-
-            AddTab(bar, "Hub", activeMode == "Hub", PocketGridHubWindow.Open);
-            AddTab(bar, "1. Map Blockout", activeMode == "Map", () => PocketGridMapWindow.Open());
-            AddTab(bar, "2. Blocks & Rules", activeMode == "Blocks", () => PocketGridBlocksWindow.Open());
-            AddTab(bar, "3. World Flow", activeMode == "Flow", () => EditorApplication.ExecuteMenuItem("Tools/PocketGrid/3. World Flow"));
-            AddTab(bar, "4. Juice & FX", activeMode == "Juice", () => PocketGridJuiceWindow.Open());
-
-            var spacer = new VisualElement();
-            spacer.style.flexGrow = 1;
-            bar.Add(spacer);
-
-            var guideBtn = StudioBrand.Button("? Guide", () => PocketGridGuideWindow.Open(), false, "Open the built-in 30-second guides");
-            guideBtn.AddToClassList("pg-link-btn");
-            bar.Add(guideBtn);
-
-            if (onPlay2D != null)
-            {
-                var p2d = new Button(onPlay2D) { text = "▶ Play 2D", tooltip = "Open and play this grid in 2D retro mode" };
-                p2d.AddToClassList("pg-play-btn");
-                bar.Add(p2d);
-            }
-
-            if (onPlay3D != null)
-            {
-                var p3d = new Button(onPlay3D) { text = "▶ Play 3D", tooltip = "Open and play the EXACT SAME grid in 3D Remix mode" };
-                p3d.AddToClassList("pg-play-3d-btn");
-                bar.Add(p3d);
-            }
-
-            return bar;
-        }
-
-        private static void AddTab(VisualElement bar, string label, bool active, Action onClick)
-        {
-            var btn = new Button(onClick) { text = label };
-            btn.AddToClassList("pg-nav-tab");
-            if (active) btn.AddToClassList("pg-nav-tab-active");
-            bar.Add(btn);
         }
     }
 }

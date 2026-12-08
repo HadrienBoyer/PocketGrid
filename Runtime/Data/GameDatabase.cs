@@ -2,13 +2,24 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
+    public enum CartridgeMode
+    {
+        Dungeon2D3D = 0,
+        Puzzle2D = 1
+    }
+
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/GameDatabase.png")]
-    [CreateAssetMenu(menuName = "PocketGrid/Database")]
+    [CreateAssetMenu(menuName = "PocketGrid/Cartridge Database")]
     public sealed class GameDatabase : IdentifiedAsset
     {
-        public string gameTitle = "Untitled Game";
+        public string gameTitle = "Untitled Cartridge";
+        [TextArea(2, 4)] public string description = "A PocketGrid Lite cartridge.";
+        public CartridgeMode cartridgeMode = CartridgeMode.Dungeon2D3D;
+        public string scene2DPath;
+        public string scene3DPath;
+        public string thumbnailPath;
         public List<LevelDefinition> levels = new List<LevelDefinition>();
         public List<PlayerDefinition> players = new List<PlayerDefinition>();
         public List<EnemyDefinition> enemies = new List<EnemyDefinition>();

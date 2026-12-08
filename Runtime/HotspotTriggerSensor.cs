@@ -1,7 +1,7 @@
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 
-namespace TappyTale.Runtime
+namespace PocketGrid.Runtime
 {
     public enum HotspotSensorMode
     {

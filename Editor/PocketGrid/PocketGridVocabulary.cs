@@ -1,8 +1,8 @@
 #if UNITY_EDITOR
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 
-namespace TappyTale.PocketGrid
+namespace PocketGrid.Editor
 {
     /// <summary>
     /// Beginner-friendly UI vocabulary for PocketGrid.

@@ -1,7 +1,7 @@
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 
-namespace TappyTale.Runtime.PocketGrid
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Pure Orthographic Top-Down camera that frames an entire single-screen dungeon room

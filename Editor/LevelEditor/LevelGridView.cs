@@ -1,15 +1,14 @@
 #if UNITY_EDITOR
-using TappyTale.EditorStudio;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace TappyTale.LevelEditor
+namespace PocketGrid.Editor
 {
     public sealed class LevelGridView : VisualElement
     {
-        public const string DragKey = "TappyTale.LevelEditor.Definition";
+        public const string DragKey = "PocketGrid.Editor.BlockDefinition";
 
         private float cellSize = 64f;
         private LevelDefinition level;

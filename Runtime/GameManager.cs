@@ -1,18 +1,17 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using TappyTale.GameEditor.Data;
-using TappyTale.Runtime.Prototype;
+using PocketGrid.Data;
 using UnityEngine;
 
-namespace TappyTale.Runtime
+namespace PocketGrid.Runtime
 {
     /// <summary>
-    /// Central ScriptableObject-driven GameManager for TappyTale levels.
-    /// Spawns level geometry & hotspot prefabs, wires trigger/interact sensors,
+    /// Central ScriptableObject-driven GameManager for PocketGrid Lite levels.
+    /// Spawns level geometry & block prefabs, wires trigger/interact sensors,
     /// manages key/lock progression, and dispatches decoupled Level/Audio/Feedback SO events.
     /// </summary>
-    public sealed partial class GameManager : MonoBehaviour, IHotspotRuntimeOwner
+    public sealed class GameManager : MonoBehaviour, IHotspotRuntimeOwner
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -67,21 +66,11 @@ namespace TappyTale.Runtime
         public HotspotRuntimeSet ActiveHotspots => activeHotspots;
 
         public event Action<LevelDefinition> LevelLoaded;
-        internal bool PrototypeInputBlocked { get; set; }
-        private bool dialogueActive;
-        private int dialogueClosedFrame = -1;
-        internal bool DialogueBlocksPlayer => dialogueActive || Time.frameCount == dialogueClosedFrame;
+        public bool InputBlocked { get; set; }
 
-        internal void SetDialogueActive(bool active)
+        public bool TryDamagePlayer(int damage, Transform target)
         {
-            dialogueActive = active;
-            // Advance and Interact share a binding and can run in either order.
-            if (!active) dialogueClosedFrame = Time.frameCount;
-        }
-
-        internal bool TryDamagePrototypePlayer(int damage, Transform target)
-        {
-            if (damage <= 0 || Health == null || Health.Value <= 0 || PrototypeInputBlocked || SceneFlow.IsLoading)
+            if (damage <= 0 || Health == null || Health.Value <= 0 || InputBlocked)
                 return false;
 
             int applied = Mathf.Min(Health.Value, damage);
@@ -205,14 +194,7 @@ namespace TappyTale.Runtime
 
         public void UnloadCurrentLevel()
         {
-            CancelPreparedLevel();
             StopAllCoroutines();
-            if (streamedPlayer != null)
-            {
-                streamedPlayer.gameObject.SetActive(false);
-                Destroy(streamedPlayer.gameObject);
-                streamedPlayer = null;
-            }
 
             for (int i = 0; i < spawnedInstances.Count; i++)
             {
@@ -231,12 +213,6 @@ namespace TappyTale.Runtime
                 spawnedFloorObject = null;
             }
 
-            if (currentStreamedRoot != null)
-            {
-                Destroy(currentStreamedRoot.gameObject);
-                currentStreamedRoot = null;
-            }
-
             if (activeHotspots != null)
             {
                 activeHotspots.Clear();
@@ -245,14 +221,7 @@ namespace TappyTale.Runtime
 
         public void LoadLevel(LevelDefinition level)
         {
-            if (streamLevels && streamedPlayer != null)
-            {
-                RequestTransition(level);
-                return;
-            }
-
             LoadLevelImmediately(level);
-            PreloadNextLevelIfEnabled();
         }
 
         private void LoadLevelImmediately(LevelDefinition level)
@@ -294,15 +263,7 @@ namespace TappyTale.Runtime
                 GameObject instance = SpawnHotspot(level, placement, definition, spawnedRoot);
                 if (instance == null) continue;
 
-                if (streamLevels && streamedPlayer == null && definition is PlayerDefinition)
-                {
-                    streamedPlayer = instance.GetComponent<HotspotRuntimeBinding>();
-                    instance.transform.SetParent(transform, true);
-                }
-                else
-                {
-                    spawnedInstances.Add(instance);
-                }
+                spawnedInstances.Add(instance);
 
                 if (!playerHealthInitialized && definition is PlayerDefinition playerDef && Health != null)
                 {
@@ -361,8 +322,6 @@ namespace TappyTale.Runtime
             binding.Initialize(this, definition, placement, activeHotspots);
 
             ConfigureHotspotSensorsAndJuice(instance, binding, definition, level.cellSize);
-            if (presentationMode != PresentationMode.TopDown2D && feedbackPalette != null && feedbackPalette.mapMarkers != null)
-                PrototypeMapMarker.Create(feedbackPalette.mapMarkers, definition, instance.transform, cellPos, level.cellSize);
 
             if (playFeedback && feedbackPalette != null && feedbackPalette.onHotspotSpawn != null)
             {
@@ -492,13 +451,13 @@ namespace TappyTale.Runtime
             if (cachedFallbackMaterial != null) return cachedFallbackMaterial;
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
-            cachedFallbackMaterial = new Material(shader) { name = "TappyTale_RuntimeFallback" };
+            cachedFallbackMaterial = new Material(shader) { name = "PocketGrid_RuntimeFallback" };
             return cachedFallbackMaterial;
         }
 
         public bool TryActivateHotspot(HotspotRuntimeBinding binding)
         {
-            if (binding == null || binding.Definition == null || PrototypeInputBlocked || SceneFlow.IsLoading) return false;
+            if (binding == null || binding.Definition == null || InputBlocked) return false;
 
             switch (binding.Definition)
             {
@@ -507,8 +466,6 @@ namespace TappyTale.Runtime
                 case InteractableDefinition interactable:
                     return HandleInteractable(interactable, binding);
                 case TriggerDefinition trigger:
-                    if (streamLevels && streamedPlayer != null && trigger.action == TriggerAction.EndLevel &&
-                        !CanRequestTransition(ResolveExitLevel(trigger))) return false;
                     StartCoroutine(ExecuteTriggerRoutine(trigger, binding));
                     return true;
                 default:
@@ -641,7 +598,7 @@ namespace TappyTale.Runtime
                 }
             }
 
-            if (binding == null || !binding.isActiveAndEnabled || PrototypeInputBlocked || SceneFlow.IsLoading) yield break;
+            if (binding == null || !binding.isActiveAndEnabled || InputBlocked) yield break;
 
             Vector3 pos = binding.transform.position;
             Transform targetTransform = binding != null ? binding.transform : null;
@@ -666,11 +623,7 @@ namespace TappyTale.Runtime
 
             if (trigger.action == TriggerAction.EndLevel)
             {
-                if (streamLevels && streamedPlayer != null)
-                {
-                    RequestTransition(ResolveExitLevel(trigger));
-                }
-                else if (!string.IsNullOrEmpty(trigger.nextLevelId))
+                if (!string.IsNullOrEmpty(trigger.nextLevelId))
                 {
                     LoadLevelById(trigger.nextLevelId);
                 }

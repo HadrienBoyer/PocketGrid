@@ -1,7 +1,7 @@
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 
-namespace TappyTale.Runtime.PocketGrid
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Zero-NavMesh juicy dungeon enemy controller (Slime / Goblin) that works identically
@@ -78,8 +78,7 @@ namespace TappyTale.Runtime.PocketGrid
 
         private void Update()
         {
-            if (binding != null && binding.Manager != null &&
-                (binding.Manager.PrototypeInputBlocked || binding.Manager.DialogueBlocksPlayer))
+            if (binding != null && binding.Manager != null && binding.Manager.InputBlocked)
                 return;
 
             float dt = Time.deltaTime;
@@ -165,7 +164,7 @@ namespace TappyTale.Runtime.PocketGrid
             if (manager == null) return;
 
             int dmg = binding.Definition is EnemyDefinition e ? e.contactDamage : 1;
-            if (manager.TryDamagePrototypePlayer(dmg, other.transform))
+            if (manager.TryDamagePlayer(dmg, other.transform))
             {
                 contactCooldown = 0.85f;
                 var player2D = other.GetComponent<TopDown2DPlayerController>();

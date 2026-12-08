@@ -1,6 +1,6 @@
 {
     "name": "PocketGrid.Runtime",
-    "rootNamespace": "TappyTale.Runtime",
+    "rootNamespace": "PocketGrid.Runtime",
     "references": [
         "PocketGrid.Data",
         "Unity.InputSystem",

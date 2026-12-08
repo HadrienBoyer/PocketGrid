@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace TappyTale.Runtime
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Creates runtime UI Toolkit UIDocuments with self-contained PanelSettings, ThemeStyleSheet and shared USS.
@@ -45,7 +45,7 @@ namespace TappyTale.Runtime
             panelSettings.sortingOrder = sortingOrder;
 
             if (cachedTheme == null)
-                cachedTheme = Resources.Load<ThemeStyleSheet>("TappyTaleRuntimeTheme");
+                cachedTheme = Resources.Load<ThemeStyleSheet>("PocketGridRuntimeTheme");
 
             ThemeStyleSheet fallbackTheme = null;
             if (cachedTheme != null)
@@ -64,11 +64,11 @@ namespace TappyTale.Runtime
             doc.sortingOrder = sortingOrder;
 
             var root = doc.rootVisualElement;
-            root.AddToClassList("tt-overlay-root");
+            root.AddToClassList("pg-overlay-root");
             root.pickingMode = blockInput ? PickingMode.Position : PickingMode.Ignore;
 
             if (cachedStyleSheet == null)
-                cachedStyleSheet = Resources.Load<StyleSheet>("TappyTaleRuntimeUI");
+                cachedStyleSheet = Resources.Load<StyleSheet>("PocketGridRuntimeUI");
             if (cachedStyleSheet != null && !root.styleSheets.Contains(cachedStyleSheet))
                 root.styleSheets.Add(cachedStyleSheet);
 

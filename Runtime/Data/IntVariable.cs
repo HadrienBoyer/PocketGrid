@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/IntVariable.png")]
     [CreateAssetMenu(menuName = "PocketGrid/Signals/Int Variable")]
     public sealed class IntVariable : ScriptableObject
     {
-        [SerializeField] private int initialValue;
+        public int initialValue;
         [NonSerialized] private int runtimeValue;
         [NonSerialized] private bool initialized;
         public event Action<int> Changed;

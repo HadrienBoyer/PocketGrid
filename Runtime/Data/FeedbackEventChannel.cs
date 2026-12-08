@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/FeedbackEventChannel.png")]
     [CreateAssetMenu(menuName = "PocketGrid/Feedback/Feedback Event Channel")]

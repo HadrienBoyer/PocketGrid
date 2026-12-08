@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/AudioEventChannel.png")]
     [CreateAssetMenu(menuName = "PocketGrid/Audio/Audio Event Channel")]

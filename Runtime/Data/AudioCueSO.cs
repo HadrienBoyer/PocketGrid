@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Audio;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/AudioCueSO.png")]
     [CreateAssetMenu(menuName = "PocketGrid/Audio/Audio Cue")]

@@ -1,12 +1,11 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
-using TappyTale.EditorStudio;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEditor;
 using UnityEngine;
 
-namespace TappyTale.LevelEditor
+namespace PocketGrid.Editor
 {
     public enum LevelEditTool { Select, Paint, Erase }
 

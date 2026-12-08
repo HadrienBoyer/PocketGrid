@@ -1,7 +1,7 @@
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 
-namespace TappyTale.Runtime.PocketGrid
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Juicy 3D Dungeon Crawler camera for PocketGrid's 3D Remix cartridge.

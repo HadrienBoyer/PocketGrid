@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TappyTale.Runtime.PocketGrid
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Subtle warm flame flicker for 3D dungeon torches and braziers.

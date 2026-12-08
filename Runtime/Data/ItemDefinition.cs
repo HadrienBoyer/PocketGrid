@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     public enum ItemKind
     {
@@ -17,5 +17,6 @@ namespace TappyTale.GameEditor.Data
         public string displayName = "New Item";
         [TextArea] public string description;
         public ItemKind kind;
+        public Texture2D icon;
     }
 }

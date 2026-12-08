@@ -1,16 +1,14 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
-using TappyTale.GameEditor.Data;
-using TappyTale.Runtime;
-using TappyTale.Runtime.PocketGrid;
-using TappyTale.Runtime.Prototype;
+using PocketGrid.Data;
+using PocketGrid.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-namespace TappyTale.PocketGrid
+namespace PocketGrid.Editor
 {
     /// <summary>
     /// Autonomous 1-click generator for Cartridge 3: SokoBanana!
@@ -183,6 +181,11 @@ namespace TappyTale.PocketGrid
 
             var db = PocketGridMediaSynth.GetOrCreateIdentified<GameDatabase>(DatabasePath);
             db.gameTitle = "SokoBanana";
+            db.description = "Funky grid-stepped banana Sokoban puzzle with squash-and-stretch bounces & Z-Undo.";
+            db.cartridgeMode = CartridgeMode.Puzzle2D;
+            db.scene2DPath = ScenePath;
+            db.scene3DPath = "";
+            db.thumbnailPath = ThumbPath;
             db.levels.Clear();
             db.levels.Add(level);
             db.players.Clear();
@@ -253,8 +256,8 @@ namespace TappyTale.PocketGrid
             var soko = gmGo.AddComponent<SokoBananaController>();
             soko.ConfigureReferences(gm, activeHotspots, feedbackEvents, palette);
 
-            var hud = gmGo.AddComponent<PrototypeHudController>();
-            hud.ConfigureReferences(levelEvents, feedbackEvents, palette, gm);
+            var hud = gmGo.AddComponent<PocketGridHud>();
+            hud.ConfigureReferences(gm, playerData.coins, playerData.health, playerData.keys, levelEvents, puzzleMode: true);
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();

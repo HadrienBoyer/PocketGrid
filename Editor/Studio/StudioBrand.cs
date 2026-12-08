@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
-namespace TappyTale.EditorStudio
+namespace PocketGrid.Editor
 {
     internal static class StudioBrand
     {

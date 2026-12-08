@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace TappyTale
+namespace PocketGrid.Editor
 {
     [InitializeOnLoad]
     internal static class CameraDefaults

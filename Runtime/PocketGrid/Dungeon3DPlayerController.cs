@@ -1,8 +1,8 @@
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace TappyTale.Runtime.Prototype
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Generalist 3rd-person / isometric rogue-like CharacterController with crisp Bleak Sword DX-inspired
@@ -10,7 +10,7 @@ namespace TappyTale.Runtime.Prototype
     /// Uses Unity's New Input System with zero per-frame allocations.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public sealed class PrototypePlayerController : MonoBehaviour
+    public sealed class Dungeon3DPlayerController : MonoBehaviour
     {
         [Header("SO References")]
         [SerializeField] private HotspotRuntimeSet activeHotspots;
@@ -60,8 +60,7 @@ namespace TappyTale.Runtime.Prototype
         private Vector3 attackDirection;
 
         private float contactCooldown;
-        private bool InputBlocked => SceneFlow.IsLoading ||
-            (selfBinding != null && selfBinding.Manager != null && (selfBinding.Manager.PrototypeInputBlocked || selfBinding.Manager.DialogueBlocksPlayer));
+        private bool InputBlocked => selfBinding != null && selfBinding.Manager != null && selfBinding.Manager.InputBlocked;
 
         private readonly Collider[] hitBuffer = new Collider[16];
 
@@ -195,7 +194,7 @@ namespace TappyTale.Runtime.Prototype
             transform.rotation = Quaternion.LookRotation(attackDirection, Vector3.up);
 
             if (punch != null) punch.TriggerPunch(0.28f, 0.12f);
-            TappyTale.Runtime.PocketGrid.DungeonSwordSlashVfx.Spawn(transform.position, attackDirection, is3D: true, new Color(1f, 0.9f, 0.45f));
+            DungeonSwordSlashVfx.Spawn(transform.position, attackDirection, is3D: true, new Color(1f, 0.9f, 0.45f));
             if (feedbackChannel != null && feedbackPalette != null && feedbackPalette.onPlayerAttack != null)
             {
                 feedbackChannel.Play(feedbackPalette.onPlayerAttack, transform.position + attackDirection * 0.85f + Vector3.up * 0.6f, null);
@@ -235,7 +234,7 @@ namespace TappyTale.Runtime.Prototype
                     if (target.CurrentHealth <= 0) continue;
                     hitAny = true;
 
-                    var enemyCtrl = target.GetComponent<TappyTale.Runtime.PocketGrid.DungeonEnemyController>();
+                    var enemyCtrl = target.GetComponent<DungeonEnemyController>();
                     if (enemyCtrl != null) enemyCtrl.ApplyKnockback(transform.position, 12.5f);
 
                     bool defeated = target.ApplyDamage(baseAttackDamage);
@@ -296,7 +295,7 @@ namespace TappyTale.Runtime.Prototype
                 BossDefinition boss => boss.contactDamage,
                 _ => 0
             };
-            if (manager.TryDamagePrototypePlayer(damage, transform))
+            if (manager.TryDamagePlayer(damage, transform))
                 contactCooldown = 0.75f;
         }
 

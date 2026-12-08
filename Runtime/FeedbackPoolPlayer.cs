@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 using UnityEngine.Pool;
 
-namespace TappyTale.Runtime
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Decoupled, pooled VFX & tactile feedback player listening to FeedbackEventChannel.

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/InteractableDefinition.png")]
     [CreateAssetMenu(menuName = "PocketGrid/Interactable")]

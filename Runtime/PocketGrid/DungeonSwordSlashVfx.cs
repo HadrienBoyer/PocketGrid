@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TappyTale.Runtime.PocketGrid
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Procedural sweeping sword slash visual that works out of the box in both 2D retro

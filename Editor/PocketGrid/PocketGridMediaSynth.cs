@@ -2,12 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace TappyTale.PocketGrid
+namespace PocketGrid.Editor
 {
     /// <summary>
     /// Procedural pixel-art sprite painter, WAV chiptune/3D SFX synthesizer,

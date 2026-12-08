@@ -1,7 +1,7 @@
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 
-namespace TappyTale.Runtime
+namespace PocketGrid.Runtime
 {
     /// <summary>Editor-only visual snapshot. The generator tags its root EditorOnly for build exclusion.</summary>
     [DisallowMultipleComponent]

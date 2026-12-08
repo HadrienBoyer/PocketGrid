@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/FeedbackCueSO.png")]
     [CreateAssetMenu(menuName = "PocketGrid/Feedback/Feedback Cue")]

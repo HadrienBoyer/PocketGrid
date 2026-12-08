@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
-    public enum TriggerAction { None, Dialogue, Cutscene, Music, Sfx, EndLevel, UnityEvent }
+    public enum TriggerAction { None, Dialogue, Cutscene, Music, Sfx, EndLevel, UnityEvent, RaiseEvent }
 }

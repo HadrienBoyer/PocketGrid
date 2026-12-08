@@ -1,6 +1,6 @@
 {
     "name": "PocketGrid.Editor",
-    "rootNamespace": "TappyTale",
+    "rootNamespace": "PocketGrid.Editor",
     "references": [
         "PocketGrid.Data",
         "PocketGrid.Runtime",

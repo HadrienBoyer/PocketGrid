@@ -1,4 +1,4 @@
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     /// <summary>
     /// Selects whether a level renders using its 3D prefabs or its 2D top-down prefabs

@@ -1,14 +1,14 @@
 using System.Collections.Generic;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 using UnityEngine.Pool;
 using UnityEngine.UIElements;
 
-namespace TappyTale.Runtime.Prototype
+namespace PocketGrid.Runtime
 {
     public enum ToastPosition { Center, Left, Right, Top, Bottom }
 
-    public sealed class PrototypeFeedbackPresenter : MonoBehaviour
+    public sealed class PocketGridFeedbackPresenter : MonoBehaviour
     {
         [SerializeField] private FeedbackEventChannel feedbackChannel;
         [SerializeField] private Camera worldCamera;

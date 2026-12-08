@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TappyTale.GameEditor.Data
+namespace PocketGrid.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/PrototypeFeedbackPaletteSO.png")]
     [CreateAssetMenu(menuName = "PocketGrid/Feedback/Prototype Feedback Palette")]
@@ -19,12 +19,8 @@ namespace TappyTale.GameEditor.Data
         public FeedbackCueSO onInteractSuccess;
         public FeedbackCueSO onInteractLocked;
 
-        [Header("Triggers & Dialogue")]
+        [Header("Triggers")]
         public FeedbackCueSO onTriggerActivated;
-        public FeedbackCueSO onDialogueBlip;
-
-        [Header("Map Markers")]
-        public PrototypeMapMarkersSO mapMarkers;
 
         [Header("Toasts")]
         public FeedbackCueSO onLevelToast;

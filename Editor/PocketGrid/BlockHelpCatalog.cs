@@ -1,8 +1,8 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 
-namespace TappyTale.PocketGrid
+namespace PocketGrid.Editor
 {
     /// <summary>
     /// Built-in pedagogical help catalog: rich tooltips for every Block type

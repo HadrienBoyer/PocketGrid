@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEditor;
 using UnityEngine;
 
-namespace TappyTale.LevelEditor
+namespace PocketGrid.Editor
 {
     public static class GameAssetUtility
     {

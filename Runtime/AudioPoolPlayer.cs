@@ -1,10 +1,9 @@
 using System.Collections.Generic;
-using TappyTale.GameEditor.Data;
-using TappyTale.Runtime.UI;
+using PocketGrid.Data;
 using UnityEngine;
 using UnityEngine.Pool;
 
-namespace TappyTale.Runtime
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Decoupled, pooled SFX player listening to an AudioEventChannel ScriptableObject.
@@ -106,6 +105,24 @@ namespace TappyTale.Runtime
             if (source != null) Destroy(source.gameObject);
         }
 
+        private const string SfxVolumePrefKey = "PocketGrid.SfxVolume";
+        private static float? cachedSfxVolume;
+
+        public static float MasterSfxVolume
+        {
+            get
+            {
+                if (!cachedSfxVolume.HasValue)
+                    cachedSfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumePrefKey, 1f));
+                return cachedSfxVolume.Value;
+            }
+            set
+            {
+                cachedSfxVolume = Mathf.Clamp01(value);
+                PlayerPrefs.SetFloat(SfxVolumePrefKey, cachedSfxVolume.Value);
+            }
+        }
+
         private void HandleCueRequested(AudioCueSO cue, Vector3 position)
         {
             if (this == null || !isActiveAndEnabled || cue == null || pool == null) return;
@@ -115,7 +132,7 @@ namespace TappyTale.Runtime
             AudioSource source = pool.Get();
             source.transform.position = position;
             source.clip = clip;
-            float sfxScale = cue.mixerGroup == null ? GameSettings.SfxVolume : 1f;
+            float sfxScale = cue.mixerGroup == null ? MasterSfxVolume : 1f;
             source.volume = cue.SampleVolume() * sfxScale;
             source.pitch = cue.SamplePitch();
             source.spatialBlend = cue.spatialBlend;
@@ -130,7 +147,7 @@ namespace TappyTale.Runtime
             AudioSource source = pool.Get();
             source.transform.position = position;
             source.clip = clip;
-            source.volume = Mathf.Clamp01(volume) * GameSettings.SfxVolume;
+            source.volume = Mathf.Clamp01(volume) * MasterSfxVolume;
             source.pitch = 1f;
             source.spatialBlend = 0.25f;
             source.outputAudioMixerGroup = null;

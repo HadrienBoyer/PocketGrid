@@ -1,6 +1,6 @@
 {
     "name": "PocketGrid.Data",
-    "rootNamespace": "TappyTale.GameEditor.Data",
+    "rootNamespace": "PocketGrid.Data",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

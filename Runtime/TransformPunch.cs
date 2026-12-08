@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TappyTale.Runtime
+namespace PocketGrid.Runtime
 {
     /// <summary>
     /// Zero-allocation squash-and-stretch punch feedback and optional idle bob/spin for pickables.

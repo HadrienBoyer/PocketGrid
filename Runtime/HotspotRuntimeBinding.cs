@@ -1,8 +1,8 @@
-using TappyTale.GameEditor.Data;
+using PocketGrid.Data;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace TappyTale.Runtime
+namespace PocketGrid.Runtime
 {
     public sealed class HotspotRuntimeBinding : MonoBehaviour
     {
