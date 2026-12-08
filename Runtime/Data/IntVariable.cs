@@ -8,7 +8,7 @@ namespace TappyTale.GameEditor.Data
     [CreateAssetMenu(menuName = "PocketGrid/Signals/Int Variable")]
     public sealed class IntVariable : ScriptableObject
     {
-        [SerializeField] private int initialValue;
+        public int initialValue;
         [NonSerialized] private int runtimeValue;
         [NonSerialized] private bool initialized;
         public event Action<int> Changed;

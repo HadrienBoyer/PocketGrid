@@ -17,5 +17,6 @@ namespace TappyTale.GameEditor.Data
         public string displayName = "New Item";
         [TextArea] public string description;
         public ItemKind kind;
+        public Texture2D icon;
     }
 }

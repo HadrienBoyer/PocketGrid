@@ -4,5 +4,5 @@ using UnityEngine;
 
 namespace TappyTale.GameEditor.Data
 {
-    public enum TriggerAction { None, Dialogue, Cutscene, Music, Sfx, EndLevel, UnityEvent }
+    public enum TriggerAction { None, Dialogue, Cutscene, Music, Sfx, EndLevel, UnityEvent, RaiseEvent }
 }

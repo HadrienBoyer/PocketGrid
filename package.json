@@ -1,6 +1,6 @@
 {
   "name": "com.tappytale.pocketgrid",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "PocketGrid",
   "description": "PICO-8 inspired 2D & 3D grid game maker for Unity 6 URP (100% UI Toolkit). Paint one Block grid and play it in 2D retro or 3D Remix!",
   "unity": "6000.6",
