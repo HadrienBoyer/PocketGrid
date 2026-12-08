@@ -20,16 +20,33 @@ namespace PocketGrid.Editor
 
         static PocketGridSceneGizmos()
         {
+#if UNITY_6000_3_OR_NEWER
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI += OnHierarchyItemByEntityIdGUI;
+#else
             EditorApplication.hierarchyWindowItemOnGUI += OnHierarchyItemGUI;
+#endif
         }
 
         // =========================================================================
         // HIERARCHY WINDOW INSTANT ICONS
         // =========================================================================
 
+#if UNITY_6000_3_OR_NEWER
+        private static void OnHierarchyItemByEntityIdGUI(EntityId entityId, Rect selectionRect)
+        {
+            var obj = EditorUtility.EntityIdToObject(entityId) as GameObject;
+            DrawHierarchyIcon(obj, selectionRect);
+        }
+#else
         private static void OnHierarchyItemGUI(int instanceID, Rect selectionRect)
         {
             var obj = EditorUtility.InstanceIDToObject(instanceID) as GameObject;
+            DrawHierarchyIcon(obj, selectionRect);
+        }
+#endif
+
+        private static void DrawHierarchyIcon(GameObject obj, Rect selectionRect)
+        {
             if (obj == null) return;
 
             Texture icon = null;
