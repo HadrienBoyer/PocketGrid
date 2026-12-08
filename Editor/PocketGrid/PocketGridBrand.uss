@@ -37,19 +37,28 @@
 }
 
 .pg-nav-tab {
+    flex-direction: row;
+    align-items: center;
     background-color: transparent;
     color: #B4C0B7;
     border-width: 0;
     border-bottom-width: 3px;
     border-bottom-color: transparent;
     border-radius: 0;
-    padding-left: 12px;
+    padding-left: 10px;
     padding-right: 12px;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 9px;
+    padding-bottom: 9px;
     margin-right: 4px;
     font-size: 12px;
     -unity-font-style: bold;
+}
+
+.pg-nav-tab-icon {
+    width: 15px;
+    height: 15px;
+    margin-right: 6px;
+    flex-shrink: 0;
 }
 
 .pg-nav-tab:hover {
@@ -67,11 +76,13 @@
     background-color: #27AE60;
     color: #FFFFFF;
     border-width: 1px;
+    border-bottom-width: 3px;
     border-color: #2ECC71;
-    border-radius: 5px;
-    padding-left: 12px;
-    padding-right: 12px;
-    min-height: 30px;
+    border-bottom-color: #1B7A43;
+    border-radius: 6px;
+    padding-left: 13px;
+    padding-right: 13px;
+    min-height: 31px;
     margin-left: 6px;
     font-size: 12px;
     -unity-font-style: bold;
@@ -85,11 +96,13 @@
     background-color: #F36B3F;
     color: #FFFFFF;
     border-width: 1px;
+    border-bottom-width: 3px;
     border-color: #FF8D69;
-    border-radius: 5px;
-    padding-left: 12px;
-    padding-right: 12px;
-    min-height: 30px;
+    border-bottom-color: #B8421E;
+    border-radius: 6px;
+    padding-left: 13px;
+    padding-right: 13px;
+    min-height: 31px;
     margin-left: 6px;
     font-size: 12px;
     -unity-font-style: bold;
@@ -849,5 +862,140 @@
     -unity-text-align: middle-center;
     transition-duration: 0.14s;
 }
+
+/* Beginner-Friendly Custom Unity Inspectors */
+.pg-insp-root {
+    background-color: #18211D;
+    border-radius: 8px;
+    padding: 8px;
+    margin-top: 2px;
+    margin-bottom: 6px;
+}
+
+.pg-insp-banner {
+    background-color: #202D27;
+    border-width: 1px;
+    border-color: #32443B;
+    border-left-width: 5px;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+}
+
+.pg-insp-badge {
+    align-self: flex-start;
+    font-size: 9px;
+    -unity-font-style: bold;
+    padding: 2px 7px;
+    border-radius: 4px;
+}
+
+.pg-insp-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #F5F3ED;
+    margin-bottom: 3px;
+    white-space: normal;
+}
+
+.pg-insp-sub {
+    font-size: 11px;
+    color: #BDD0C4;
+    white-space: normal;
+}
+
+.pg-insp-foldout {
+    background-color: #1E2A24;
+    border-width: 1px;
+    border-color: #2E4037;
+    border-left-width: 4px;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 8px;
+}
+
+.pg-insp-foldout > Toggle {
+    -unity-font-style: bold;
+    color: #F5F3ED;
+    margin-bottom: 4px;
+}
+
+.pg-insp-tip {
+    background-color: #1A2825;
+    border-width: 1px;
+    border-color: #2E4A43;
+    border-left-width: 4px;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+}
+
+.pg-insp-tip-title {
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: #FFD166;
+    margin-bottom: 2px;
+}
+
+.pg-insp-tip-body {
+    font-size: 11px;
+    color: #D2E3D9;
+    white-space: normal;
+}
+
+/* Styled Inspector Tables */
+.pg-insp-table {
+    background-color: #151E1A;
+    border-width: 1px;
+    border-color: #2E4037;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.pg-insp-table-head {
+    flex-direction: row;
+    background-color: #1E2B25;
+    border-bottom-width: 2px;
+    padding: 5px 8px;
+}
+
+.pg-insp-table-head-cell {
+    font-size: 9px;
+    -unity-font-style: bold;
+    color: #C7DBD0;
+    letter-spacing: 0.5px;
+}
+
+.pg-insp-table-row {
+    flex-direction: row;
+    padding: 4px 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: #212E28;
+}
+
+.pg-insp-table-row-alt {
+    background-color: #19241F;
+}
+
+.pg-insp-table-cell {
+    font-size: 11px;
+    color: #E7F0EA;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 6px;
+}
+
+.pg-insp-footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-top: 6px;
+    border-top-width: 1px;
+    border-top-color: #2C3D34;
+    margin-top: 4px;
+}
+
 
 

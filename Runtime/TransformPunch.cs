@@ -5,6 +5,7 @@ namespace PocketGrid.Runtime
     /// <summary>
     /// Zero-allocation squash-and-stretch punch feedback and optional idle bob/spin for pickables.
     /// </summary>
+    [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/FeedbackCueSO.png")]
     public sealed class TransformPunch : MonoBehaviour
     {
         [SerializeField] private bool enableIdleBob;

@@ -9,6 +9,7 @@ namespace PocketGrid.Runtime
     /// Decoupled, pooled SFX player listening to an AudioEventChannel ScriptableObject.
     /// Zero allocations in Update().
     /// </summary>
+    [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/AudioEventChannel.png")]
     public sealed class AudioPoolPlayer : MonoBehaviour
     {
         [SerializeField] private AudioEventChannel audioChannel;

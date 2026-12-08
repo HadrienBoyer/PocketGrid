@@ -112,37 +112,135 @@ namespace PocketGrid.Editor
                     Color32 col = bg;
                     if (!is3D)
                     {
-                        if (x % 24 == 0 || y % 24 == 0) col = gridLine;
-                        if (x < 18 || x > w - 19 || y < 14 || y > h - 15) col = isBanana ? new Color32(42, 92, 52, 255) : new Color32(58, 66, 78, 255);
+                        bool grid = (x % 20 == 0 || y % 20 == 0);
+                        if (grid) col = gridLine;
+                        // Stone/Jungle border frame with inner highlight
+                        bool border = x < 16 || x >= w - 16 || y < 14 || y >= h - 14;
+                        if (border)
+                        {
+                            bool brickSeam = (y % 12 == 0) || ((x + (y / 12) * 10) % 20 == 0);
+                            if (isBanana)
+                                col = brickSeam ? new Color32(28, 68, 38, 255) : new Color32(48, 108, 56, 255);
+                            else
+                                col = brickSeam ? new Color32(36, 44, 52, 255) : new Color32(68, 78, 92, 255);
+                        }
                     }
                     else
                     {
-                        // Isometric diamond floor pattern
+                        // Deep atmospheric gradient + warm torchlight + isometric floor
+                        float ny = y / (float)h;
+                        col = Color32.Lerp(new Color32(16, 18, 28, 255), new Color32(32, 26, 38, 255), ny);
+
                         int dx = x - w / 2;
-                        int dy = y - h / 2;
+                        int dy = y - (h / 2 - 8);
                         int isoX = dx + dy * 2;
                         int isoY = dy * 2 - dx;
-                        if (Mathf.Abs(isoX) < 150 && Mathf.Abs(isoY) < 150)
+                        if (Mathf.Abs(isoX) < 168 && Mathf.Abs(isoY) < 140)
                         {
-                            bool checker = (((isoX + 400) / 28) + ((isoY + 400) / 28)) % 2 == 0;
-                            col = checker ? new Color32(52, 62, 72, 255) : new Color32(42, 50, 60, 255);
+                            bool checker = (((isoX + 400) / 26) + ((isoY + 400) / 26)) % 2 == 0;
+                            col = checker ? new Color32(58, 66, 80, 255) : new Color32(44, 52, 64, 255);
+                        }
+
+                        // Warm flickering torch glow halos on left & right walls
+                        float dTorchL = Vector2.Distance(new Vector2(x, y), new Vector2(54, 104));
+                        float dTorchR = Vector2.Distance(new Vector2(x, y), new Vector2(202, 104));
+                        float glow = Mathf.Clamp01(1f - dTorchL / 62f) * 0.45f + Mathf.Clamp01(1f - dTorchR / 62f) * 0.45f;
+                        if (glow > 0.01f)
+                        {
+                            col = Color32.Lerp(col, new Color32(255, 138, 52, 255), Mathf.Clamp01(glow));
                         }
                     }
                     px[y * w + x] = col;
                 }
             }
 
-            // Draw chunky central emblem blocks
-            DrawRect(px, w, h, 114, 58, 28, 28, accent);
-            DrawRect(px, w, h, 120, 64, 16, 16, new Color32(255, 255, 255, 255));
-            DrawRect(px, w, h, 64, 82, 22, 22, isBanana ? new Color32(255, 222, 56, 255) : new Color32(236, 78, 86, 255));
-            DrawRect(px, w, h, 174, 82, 22, 22, new Color32(255, 200, 52, 255));
-            DrawRect(px, w, h, 174, 34, 22, 22, new Color32(68, 222, 240, 255));
+            if (isBanana)
+            {
+                // Golden target pads
+                DrawRect(px, w, h, 174, 86, 26, 26, new Color32(255, 206, 46, 255));
+                DrawRect(px, w, h, 179, 91, 16, 16, new Color32(196, 136, 24, 255));
+                DrawRect(px, w, h, 174, 34, 26, 26, new Color32(255, 206, 46, 255));
+                DrawRect(px, w, h, 179, 39, 16, 16, new Color32(196, 136, 24, 255));
+
+                // Banana crates (wooden frame + bright yellow banana emblem)
+                DrawCrate(px, w, h, 118, 82);
+                DrawCrate(px, w, h, 128, 36);
+
+                // Monkey hero
+                DrawRect(px, w, h, 56, 56, 28, 28, new Color32(142, 84, 42, 255));
+                DrawRect(px, w, h, 62, 62, 16, 14, new Color32(236, 194, 144, 255));
+                DrawRect(px, w, h, 65, 70, 3, 3, new Color32(24, 20, 18, 255));
+                DrawRect(px, w, h, 72, 70, 3, 3, new Color32(24, 20, 18, 255));
+            }
+            else if (is3D)
+            {
+                // 3D Carved Stone Pillars (with top + side shading)
+                DrawIsoBlock(px, w, h, 42, 92, 24, 28, new Color32(106, 118, 136, 255), new Color32(66, 74, 88, 255));
+                DrawIsoBlock(px, w, h, 190, 92, 24, 28, new Color32(106, 118, 136, 255), new Color32(66, 74, 88, 255));
+                // Torch flames
+                DrawRect(px, w, h, 50, 118, 8, 10, new Color32(255, 198, 62, 255));
+                DrawRect(px, w, h, 198, 118, 8, 10, new Color32(255, 198, 62, 255));
+
+                // 3D Knight + Glowing Sword
+                DrawIsoBlock(px, w, h, 108, 48, 32, 36, accent, new Color32(168, 64, 34, 255));
+                DrawRect(px, w, h, 115, 72, 18, 8, new Color32(245, 245, 250, 255));
+                DrawRect(px, w, h, 142, 62, 18, 5, new Color32(215, 240, 255, 255));
+
+                // 3D Slime & Glowing Portal
+                DrawIsoBlock(px, w, h, 58, 44, 24, 20, new Color32(240, 78, 88, 255), new Color32(162, 38, 46, 255));
+                DrawRect(px, w, h, 64, 54, 4, 4, new Color32(255, 255, 255, 255));
+                DrawRect(px, w, h, 72, 54, 4, 4, new Color32(255, 255, 255, 255));
+                DrawIsoBlock(px, w, h, 174, 44, 26, 26, new Color32(64, 224, 248, 255), new Color32(28, 134, 172, 255));
+            }
+            else
+            {
+                // 2D Retro Hero with shield & sword
+                DrawRect(px, w, h, 108, 54, 32, 32, accent);
+                DrawRect(px, w, h, 114, 68, 20, 10, new Color32(248, 236, 204, 255));
+                DrawRect(px, w, h, 118, 72, 4, 4, new Color32(20, 26, 24, 255));
+                DrawRect(px, w, h, 126, 72, 4, 4, new Color32(20, 26, 24, 255));
+                DrawRect(px, w, h, 142, 64, 16, 5, new Color32(230, 242, 255, 255));
+
+                // 2D Slime
+                DrawRect(px, w, h, 46, 82, 26, 22, new Color32(238, 74, 84, 255));
+                DrawRect(px, w, h, 52, 92, 4, 4, new Color32(255, 255, 255, 255));
+                DrawRect(px, w, h, 62, 92, 4, 4, new Color32(255, 255, 255, 255));
+
+                // Golden Key
+                DrawRect(px, w, h, 52, 34, 12, 12, new Color32(255, 214, 58, 255));
+                DrawRect(px, w, h, 64, 38, 14, 4, new Color32(255, 214, 58, 255));
+
+                // Locked Treasure Chest
+                DrawRect(px, w, h, 178, 82, 28, 22, new Color32(196, 124, 44, 255));
+                DrawRect(px, w, h, 178, 91, 28, 4, new Color32(255, 214, 58, 255));
+                DrawRect(px, w, h, 189, 88, 6, 8, new Color32(255, 232, 120, 255));
+
+                // Glowing Exit Portal
+                DrawRect(px, w, h, 180, 30, 24, 24, new Color32(58, 216, 242, 255));
+                DrawRect(px, w, h, 186, 36, 12, 12, new Color32(210, 250, 255, 255));
+            }
+
+            // Crisp cartridge corner accents
+            DrawRect(px, w, h, 0, 0, w, 3, accent);
+            DrawRect(px, w, h, 0, h - 3, w, 3, accent);
 
             tex.SetPixels32(px);
             tex.Apply();
             File.WriteAllBytes(path, tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void DrawCrate(Color32[] px, int w, int h, int x, int y)
+        {
+            DrawRect(px, w, h, x, y, 28, 28, new Color32(168, 108, 42, 255));
+            DrawRect(px, w, h, x + 3, y + 3, 22, 22, new Color32(214, 154, 68, 255));
+            DrawRect(px, w, h, x + 8, y + 9, 12, 10, new Color32(255, 228, 56, 255));
+        }
+
+        private static void DrawIsoBlock(Color32[] px, int w, int h, int x, int y, int bw, int bh, Color32 topCol, Color32 sideCol)
+        {
+            DrawRect(px, w, h, x, y, bw, bh, sideCol);
+            DrawRect(px, w, h, x, y + bh - (bh / 3), bw, bh / 3, topCol);
         }
 
         private static void DrawRect(Color32[] px, int w, int h, int rx, int ry, int rw, int rh, Color32 col)
@@ -400,6 +498,160 @@ namespace PocketGrid.Editor
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
             UnityEngine.Object.DestroyImmediate(go);
             return prefab;
+        }
+
+        public const string SoundbankFolder = "Assets/PocketGrid/AudioLibrary";
+
+        /// <summary>
+        /// Generates 12 rich, ready-to-use retro & 3D game SFX WAV clips in Assets/PocketGrid/AudioLibrary
+        /// so beginners can audition real waveforms and assign them to any Feedback Cue in 1 click!
+        /// </summary>
+        public static List<AudioClip> EnsureDefaultSoundbank(bool forceRegenerate = false)
+        {
+            EnsureFolder(SoundbankFolder);
+            bool wroteAny = false;
+
+            void Gen(string fileName, float dur, Func<float, float, float> fn)
+            {
+                string path = $"{SoundbankFolder}/{fileName}";
+                if (forceRegenerate || !File.Exists(path))
+                {
+                    WriteWav(path, dur, fn);
+                    wroteAny = true;
+                }
+            }
+
+            // 1. Coin Sparkle (bright 2-note chime)
+            Gen("SFX_CoinSparkle.wav", 0.24f, (t, d) =>
+            {
+                float freq = t < 0.075f ? 987.77f : 1318.51f;
+                float env = Mathf.Exp(-t * 11f);
+                return (SquareWave(2f * Mathf.PI * freq * t) * 0.45f + Mathf.Sin(2f * Mathf.PI * freq * 2f * t) * 0.35f) * env * 0.7f;
+            });
+
+            // 2. Power-Up Arpeggio (rising 4-note major chord)
+            Gen("SFX_PowerUpArp.wav", 0.44f, (t, d) =>
+            {
+                float[] notes = { 523.25f, 659.25f, 783.99f, 1046.50f };
+                int idx = Mathf.Clamp((int)(t / (d / notes.Length)), 0, notes.Length - 1);
+                float env = Mathf.Clamp01(1f - t / d) * Mathf.Clamp01(t * 60f);
+                return (TriangleWave(2f * Mathf.PI * notes[idx] * t) * 0.65f + SquareWave(2f * Mathf.PI * notes[idx] * t) * 0.25f) * env * 0.75f;
+            });
+
+            // 3. Laser Zap (sci-fi descending pitch)
+            Gen("SFX_LaserZap.wav", 0.22f, (t, d) =>
+            {
+                float n = t / d;
+                float freq = Mathf.Lerp(1450f, 190f, n * n);
+                float env = (1f - n);
+                return SquareWave(2f * Mathf.PI * freq * t * (1f - n * 0.35f)) * env * 0.55f;
+            });
+
+            // 4. Heavy Explosion (sub drop + crunch noise)
+            Gen("SFX_HeavyExplosion.wav", 0.48f, (t, d) =>
+            {
+                float n = t / d;
+                float sub = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(120f, 34f, n) * t);
+                float noise = Mathf.Sin(t * 14231f) * Mathf.Cos(t * 7919f);
+                float env = Mathf.Exp(-t * 6.5f);
+                return (sub * 0.65f + noise * 0.55f) * env * 0.85f;
+            });
+
+            // 5. Jump Boing (bouncy cartoon spring)
+            Gen("SFX_JumpBoing.wav", 0.26f, (t, d) =>
+            {
+                float n = t / d;
+                float freq = Mathf.Lerp(210f, 640f, Mathf.Sqrt(n)) + Mathf.Sin(t * 48f) * 28f;
+                float env = (1f - n * 0.85f) * Mathf.Clamp01(t * 80f);
+                return TriangleWave(2f * Mathf.PI * freq * t) * env * 0.8f;
+            });
+
+            // 6. Sword Crit (high metallic slash + punch)
+            Gen("SFX_SwordCrit.wav", 0.25f, (t, d) =>
+            {
+                float n = t / d;
+                float ring = Mathf.Sin(2f * Mathf.PI * 1680f * t) * 0.45f + Mathf.Sin(2f * Mathf.PI * 2520f * t) * 0.3f;
+                float punch = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(280f, 90f, n) * t) * 0.5f;
+                float env = Mathf.Exp(-t * 14f);
+                return (ring + punch) * env * 0.8f;
+            });
+
+            // 7. Magic Portal (shimmering dual-sine swirl)
+            Gen("SFX_MagicPortal.wav", 0.52f, (t, d) =>
+            {
+                float n = t / d;
+                float vib = Mathf.Sin(t * 24f) * 18f;
+                float s1 = Mathf.Sin(2f * Mathf.PI * (440f + n * 220f + vib) * t);
+                float s2 = Mathf.Sin(2f * Mathf.PI * (659.25f + n * 330f - vib) * t);
+                float env = Mathf.Sin(n * Mathf.PI);
+                return (s1 * 0.5f + s2 * 0.5f) * env * 0.72f;
+            });
+
+            // 8. Chest Fanfare (4-note Zelda-style treasure chord)
+            Gen("SFX_ChestFanfare.wav", 0.56f, (t, d) =>
+            {
+                float[] notes = { 587.33f, 659.25f, 783.99f, 1174.66f };
+                int idx = Mathf.Clamp((int)(t / (d / notes.Length)), 0, notes.Length - 1);
+                float env = idx == 3 ? Mathf.Exp(-(t - 0.42f) * 5f) : 1f;
+                return (TriangleWave(2f * Mathf.PI * notes[idx] * t) * 0.6f + SquareWave(2f * Mathf.PI * notes[idx] * t) * 0.28f) * Mathf.Clamp01(env) * 0.75f;
+            });
+
+            // 9. Error Buzz (retro double locked buzz)
+            Gen("SFX_ErrorBuzz.wav", 0.28f, (t, d) =>
+            {
+                bool gap = t > 0.11f && t < 0.15f;
+                if (gap) return 0f;
+                float freq = t < 0.13f ? 155f : 128f;
+                float env = 1f - (t / d) * 0.4f;
+                return SquareWave(2f * Mathf.PI * freq * t) * env * 0.48f;
+            });
+
+            // 10. UI Click (crisp tactile button pop)
+            Gen("SFX_UiClick.wav", 0.07f, (t, d) =>
+            {
+                float n = t / d;
+                float freq = Mathf.Lerp(920f, 420f, n);
+                float env = Mathf.Exp(-t * 55f);
+                return TriangleWave(2f * Mathf.PI * freq * t) * env * 0.75f;
+            });
+
+            // 11. Footstep Stone (soft percussive dungeon step)
+            Gen("SFX_FootstepStone.wav", 0.09f, (t, d) =>
+            {
+                float thud = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(160f, 65f, t / d) * t);
+                float grit = Mathf.Sin(t * 9871f) * 0.35f;
+                float env = Mathf.Exp(-t * 42f);
+                return (thud * 0.7f + grit) * env * 0.65f;
+            });
+
+            // 12. Victory Jingle (5-note celebratory fanfare)
+            Gen("SFX_VictoryJingle.wav", 0.72f, (t, d) =>
+            {
+                float[] notes = { 523.25f, 659.25f, 783.99f, 1046.50f, 1318.51f };
+                int idx = Mathf.Clamp((int)(t / (d / notes.Length)), 0, notes.Length - 1);
+                float env = Mathf.Clamp01(1f - (t / d) * 0.65f) * Mathf.Clamp01(t * 50f);
+                return (SquareWave(2f * Mathf.PI * notes[idx] * t) * 0.38f + TriangleWave(2f * Mathf.PI * notes[idx] * t) * 0.55f) * env * 0.75f;
+            });
+
+            if (wroteAny)
+                AssetDatabase.Refresh();
+
+            return LoadSoundbankClips();
+        }
+
+        public static List<AudioClip> LoadSoundbankClips()
+        {
+            var result = new List<AudioClip>();
+            if (!AssetDatabase.IsValidFolder(SoundbankFolder)) return result;
+
+            string[] guids = AssetDatabase.FindAssets("t:AudioClip", new[] { SoundbankFolder });
+            for (int i = 0; i < guids.Length; i++)
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guids[i]));
+                if (clip != null) result.Add(clip);
+            }
+            result.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            return result;
         }
     }
 }

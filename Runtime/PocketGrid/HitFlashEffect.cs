@@ -8,6 +8,7 @@ namespace PocketGrid.Runtime
     /// Lightweight MaterialPropertyBlock white hit-flash, retro invulnerability blink,
     /// AND character Hit Outline pulse for both 2D pixel quads and 3D dungeon meshes.
     /// </summary>
+    [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/Feedback.png")]
     public sealed class HitFlashEffect : MonoBehaviour
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");

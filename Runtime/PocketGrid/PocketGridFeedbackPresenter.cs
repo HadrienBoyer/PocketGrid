@@ -8,6 +8,7 @@ namespace PocketGrid.Runtime
 {
     public enum ToastPosition { Center, Left, Right, Top, Bottom }
 
+    [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/Feedback.png")]
     public sealed class PocketGridFeedbackPresenter : MonoBehaviour
     {
         [SerializeField] private FeedbackEventChannel feedbackChannel;

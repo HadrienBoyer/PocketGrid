@@ -373,11 +373,11 @@ namespace PocketGrid.Editor
             brand.Add(StudioBrand.Label("POCKETGRID", "pg-brand-title", StudioBrand.Heading));
             bar.Add(brand);
 
-            hubTabBtn = AddNavTab(bar, "Hub", PocketGridTab.Hub, "Pick a starter game or create a new blank Cartridge");
-            mapTabBtn = AddNavTab(bar, "1. Map", PocketGridTab.Map, "Paint Walls, Hero, Enemies, Keys & Portals onto your grid");
-            blocksTabBtn = AddNavTab(bar, "2. Blocks", PocketGridTab.Blocks, "Edit simple gameplay rules (HP, speed, damage, keys)");
-            juiceTabBtn = AddNavTab(bar, "3. Juice", PocketGridTab.Juice, "Swap 2D/3D art, apply Juice presets, and preview SFX");
-            settingsTabBtn = AddNavTab(bar, "⚙ Settings", PocketGridTab.Settings, "Beginner Safety Lock (Hide Advanced Inspector) & comfort options");
+            hubTabBtn = AddNavTab(bar, "Hub", PocketGridTab.Hub, "Pick a starter game or create a new blank Cartridge", StudioBrand.Icon("GameDatabase"));
+            mapTabBtn = AddNavTab(bar, "1. Map", PocketGridTab.Map, "Paint Walls, Hero, Enemies, Keys & Portals onto your grid", StudioBrand.Icon("Levels"));
+            blocksTabBtn = AddNavTab(bar, "2. Blocks", PocketGridTab.Blocks, "Edit simple gameplay rules (HP, speed, damage, keys)", StudioBrand.Icon("Items"));
+            juiceTabBtn = AddNavTab(bar, "3. Juice", PocketGridTab.Juice, "Swap 2D/3D art, apply Juice presets, and preview SFX waveforms", StudioBrand.Icon("Feedback"));
+            settingsTabBtn = AddNavTab(bar, "Settings", PocketGridTab.Settings, "Beginner Safety Lock (Hide Advanced Inspector) & comfort options", StudioBrand.Icon("Setup"));
 
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1;
@@ -449,7 +449,7 @@ namespace PocketGrid.Editor
             navBarHost.Add(bar);
         }
 
-        private Button AddNavTab(VisualElement bar, string label, PocketGridTab tab, string tooltip)
+        private Button AddNavTab(VisualElement bar, string label, PocketGridTab tab, string tooltip, Texture icon = null)
         {
             var btn = new Button(() =>
             {
@@ -458,11 +458,24 @@ namespace PocketGrid.Editor
                 RebuildAll();
             })
             {
-                text = label,
                 tooltip = tooltip
             };
             btn.AddToClassList("pg-nav-tab");
             if (activeTab == tab) btn.AddToClassList("pg-nav-tab-active");
+
+            if (icon != null)
+            {
+                var img = new Image { image = icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                img.AddToClassList("pg-nav-tab-icon");
+                btn.Add(img);
+                var lbl = new Label(label) { pickingMode = PickingMode.Ignore };
+                btn.Add(lbl);
+            }
+            else
+            {
+                btn.text = label;
+            }
+
             bar.Add(btn);
             return btn;
         }
@@ -1498,6 +1511,70 @@ namespace PocketGrid.Editor
                     studioCard.Add(pillRow);
 
                     RenderFeedbackCueVisualEditor(studioCard, cueEntries[selectedJuiceCueIndex].Label, cueEntries[selectedJuiceCueIndex].Cue);
+
+                    // Built-in 12-Clip SFX Soundbank Browser (Live Waveforms + 1-Click Assign!)
+                    var activeCue = cueEntries[selectedJuiceCueIndex].Cue;
+                    var bankFold = new Foldout
+                    {
+                        text = "Built-In SFX Soundbank (12 Ready-to-Use Audio Clips — Click Wave to Listen!)",
+                        value = false,
+                        tooltip = "Generate & audition 12 built-in retro/3D SFX clips with live waveforms and assign any of them in 1 click!"
+                    };
+                    bankFold.AddToClassList("pg-insp-foldout");
+                    bankFold.style.marginTop = 10;
+                    bankFold.style.borderLeftColor = PocketGridInspectorUI.AccentSky;
+
+                    var bankHeader = new VisualElement();
+                    bankHeader.AddToClassList("ttgs-row");
+                    bankHeader.style.marginBottom = 8;
+                    bankHeader.Add(StudioBrand.Button("Generate / Refresh 12 SFX Clips", () =>
+                    {
+                        PocketGridMediaSynth.EnsureDefaultSoundbank(forceRegenerate: true);
+                        RebuildTabBody();
+                    }, true, "Synthesize 12 crisp WAV clips in Assets/PocketGrid/AudioLibrary"));
+                    bankFold.Add(bankHeader);
+
+                    var soundbankClips = PocketGridMediaSynth.LoadSoundbankClips();
+                    if (soundbankClips.Count == 0)
+                    {
+                        bankFold.Add(StudioBrand.Label(
+                            "Click 'Generate / Refresh 12 SFX Clips' above to build the built-in PocketGrid SFX library (Coin Sparkle, Power-Up, Laser Zap, Heavy Explosion, Jump Boing, Sword Crit, Magic Portal, Chest Fanfare, Victory Jingle & more)!",
+                            "pg-beginner-hint"));
+                    }
+                    else
+                    {
+                        var bankGrid = new VisualElement();
+                        bankGrid.AddToClassList("pg-preview-pair-row");
+                        foreach (var clip in soundbankClips)
+                        {
+                            var capturedClip = clip;
+                            var itemWrap = new VisualElement();
+                            itemWrap.style.width = 215;
+                            itemWrap.style.marginRight = 8;
+                            itemWrap.style.marginBottom = 8;
+
+                            var wave = new AudioWaveformPreviewTile(capturedClip.name.Replace("SFX_", "").ToUpperInvariant(), capturedClip, null);
+                            itemWrap.Add(wave);
+
+                            if (activeCue != null && activeCue.audioCue != null)
+                            {
+                                var useBtn = StudioBrand.Button($"Use for {cueEntries[selectedJuiceCueIndex].Label}", () =>
+                                {
+                                    Undo.RecordObject(activeCue.audioCue, "Assign Soundbank SFX");
+                                    activeCue.audioCue.clips = new[] { capturedClip };
+                                    EditorUtility.SetDirty(activeCue.audioCue);
+                                    PocketGridCartridgeService.PreviewAudioClip(capturedClip);
+                                    RebuildTabBody();
+                                }, false, $"Assign {capturedClip.name} to {cueEntries[selectedJuiceCueIndex].Label}");
+                                useBtn.AddToClassList("pg-link-btn");
+                                itemWrap.Add(useBtn);
+                            }
+
+                            bankGrid.Add(itemWrap);
+                        }
+                        bankFold.Add(bankGrid);
+                    }
+                    studioCard.Add(bankFold);
                 }
 
                 juiceSpotlightHost = studioCard;

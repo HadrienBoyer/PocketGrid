@@ -4,6 +4,7 @@ using UnityEngine.Events;
 
 namespace PocketGrid.Runtime
 {
+    [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/HotspotRuntimeSet.png")]
     public sealed class HotspotRuntimeBinding : MonoBehaviour
     {
         private IHotspotRuntimeOwner owner;

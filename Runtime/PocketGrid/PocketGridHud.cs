@@ -11,6 +11,7 @@ namespace PocketGrid.Runtime
     /// Lightweight PICO-8 inspired runtime HUD & mini-pause overlay for PocketGrid Lite.
     /// Shows Room title, HP / Coins / Keys, controls hint, Victory/Defeat modal, and Esc pause with SFX slider.
     /// </summary>
+    [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/Setup.png")]
     public sealed class PocketGridHud : MonoBehaviour
     {
         private enum RunState { Playing, Paused, Won, Lost }

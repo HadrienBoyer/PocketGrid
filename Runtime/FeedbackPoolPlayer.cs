@@ -9,6 +9,7 @@ namespace PocketGrid.Runtime
     /// Decoupled, pooled VFX & tactile feedback player listening to FeedbackEventChannel.
     /// Zero allocations in Update().
     /// </summary>
+    [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/FeedbackEventChannel.png")]
     public sealed class FeedbackPoolPlayer : MonoBehaviour
     {
         private struct ActiveParticle

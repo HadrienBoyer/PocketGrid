@@ -13,6 +13,7 @@ namespace PocketGrid.Runtime
     /// Automatically bridges physics trigger overlap with HotspotRuntimeBinding activation
     /// and player interaction prompts.
     /// </summary>
+    [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Gizmos/TriggerRange.png")]
     [DisallowMultipleComponent]
     public sealed class HotspotTriggerSensor : MonoBehaviour
     {

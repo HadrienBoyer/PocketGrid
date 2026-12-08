@@ -119,6 +119,18 @@ namespace PocketGrid.Editor
             db.description = "Custom PocketGrid Lite cartridge — paint your grid and hit Play 2D or Play 3D!";
             db.cartridgeMode = CartridgeMode.Dungeon2D3D;
 
+            string thumbPath = $"{folder}/{safeName}_Cover.png";
+            PocketGridMediaSynth.WriteCartridgeThumbnail(
+                thumbPath,
+                new Color32(26, 40, 36, 255),
+                new Color32(38, 56, 50, 255),
+                new Color32(243, 107, 63, 255),
+                is3D: false,
+                isBanana: false);
+            AssetDatabase.ImportAsset(thumbPath);
+            PocketGridMediaSynth.ImportPointTexture(thumbPath, false, false);
+            db.thumbnailPath = thumbPath;
+
             // Starter blocks
             var hero = CreateBlockInternal<PlayerDefinition>(db, folder + "/Blocks", "Hero", new Color(0.22f, 0.78f, 0.48f));
             hero.maxHealth = 6;

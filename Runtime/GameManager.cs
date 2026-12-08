@@ -11,6 +11,7 @@ namespace PocketGrid.Runtime
     /// Spawns level geometry & block prefabs, wires trigger/interact sensors,
     /// manages key/lock progression, and dispatches decoupled Level/Audio/Feedback SO events.
     /// </summary>
+    [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/GameDatabase.png")]
     public sealed class GameManager : MonoBehaviour, IHotspotRuntimeOwner
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
