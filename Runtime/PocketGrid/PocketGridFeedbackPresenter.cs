@@ -21,6 +21,7 @@ namespace PocketGrid.Runtime
             public Vector3 Offset;
             public Vector3 Position;
             public float Age;
+            public float BounceScale = 1.3f;
         }
 
         private readonly List<FloatingLabel> activeLabels = new List<FloatingLabel>(24);
@@ -44,10 +45,16 @@ namespace PocketGrid.Runtime
         {
             if (feedbackChannel == channel) return;
             if (isActiveAndEnabled && feedbackChannel != null)
+            {
                 feedbackChannel.FloatingTextRequested -= ShowFloatingText;
+                feedbackChannel.FloatingStyledTextRequested -= ShowStyledFloatingText;
+            }
             feedbackChannel = channel;
             if (isActiveAndEnabled && Application.IsPlaying(gameObject) && feedbackChannel != null)
+            {
                 feedbackChannel.FloatingTextRequested += ShowFloatingText;
+                feedbackChannel.FloatingStyledTextRequested += ShowStyledFloatingText;
+            }
         }
 
         private void Awake()
@@ -83,12 +90,20 @@ namespace PocketGrid.Runtime
 
         private void OnEnable()
         {
-            if (feedbackChannel != null) feedbackChannel.FloatingTextRequested += ShowFloatingText;
+            if (feedbackChannel != null)
+            {
+                feedbackChannel.FloatingTextRequested += ShowFloatingText;
+                feedbackChannel.FloatingStyledTextRequested += ShowStyledFloatingText;
+            }
         }
 
         private void OnDisable()
         {
-            if (feedbackChannel != null) feedbackChannel.FloatingTextRequested -= ShowFloatingText;
+            if (feedbackChannel != null)
+            {
+                feedbackChannel.FloatingTextRequested -= ShowFloatingText;
+                feedbackChannel.FloatingStyledTextRequested -= ShowStyledFloatingText;
+            }
             ClearFloatingText();
             HideToast();
         }
@@ -177,6 +192,11 @@ namespace PocketGrid.Runtime
 
         public void ShowFloatingText(string message, Vector3 position, Transform target, Color color)
         {
+            ShowStyledFloatingText(message, position, target, FloatingTextStyle.Default(color));
+        }
+
+        public void ShowStyledFloatingText(string message, Vector3 position, Transform target, FloatingTextStyle textStyle)
+        {
             if (this == null || !isActiveAndEnabled || string.IsNullOrWhiteSpace(message) || pool == null) return;
             if (activeLabels.Count >= 48)
             {
@@ -186,7 +206,16 @@ namespace PocketGrid.Runtime
 
             FloatingLabel label = pool.Get();
             label.Element.text = message;
-            label.Element.style.color = color;
+            label.Element.style.color = textStyle.TextColor;
+            label.Element.style.fontSize = Mathf.Clamp(textStyle.FontSize > 0 ? textStyle.FontSize : 26, 12, 96);
+            label.Element.style.unityFontStyleAndWeight = FontStyle.Bold;
+            label.Element.style.unityTextOutlineWidth = Mathf.Max(0f, textStyle.OutlineWidth);
+            label.Element.style.unityTextOutlineColor = textStyle.OutlineColor;
+            label.Element.style.unityFontDefinition = textStyle.Font != null
+                ? FontDefinition.FromFont(textStyle.Font)
+                : StyleKeyword.Null;
+
+            label.BounceScale = Mathf.Clamp(textStyle.BounceScale > 0f ? textStyle.BounceScale : 1.3f, 0.8f, 2.5f);
             label.Target = target;
             label.Age = 0f;
             label.Position = position;
@@ -205,6 +234,7 @@ namespace PocketGrid.Runtime
             }
 
             label.Element.style.opacity = 0f;
+            label.Element.style.scale = new Scale(new Vector2(0.5f, 0.5f));
             label.Element.style.display = DisplayStyle.Flex;
             activeLabels.Add(label);
         }
@@ -262,10 +292,29 @@ namespace PocketGrid.Runtime
                     {
                         Vector2 panelPos = RuntimePanelUtils.CameraTransformWorldToPanel(panel, label.Position, camera);
                         label.Element.style.left = panelPos.x - 130f;
-                        label.Element.style.top = panelPos.y - 22f - (48f * progress);
+                        label.Element.style.top = panelPos.y - 22f - (56f * progress);
                         visible = true;
                     }
                 }
+
+                // Juicy arcade pop-in bounce: fast overshoot to BounceScale, then settle to 1.0
+                float popScale;
+                if (progress < 0.16f)
+                {
+                    float t = progress / 0.16f;
+                    popScale = Mathf.Lerp(0.45f, label.BounceScale, 1f - (1f - t) * (1f - t));
+                }
+                else if (progress < 0.34f)
+                {
+                    float t = (progress - 0.16f) / 0.18f;
+                    popScale = Mathf.Lerp(label.BounceScale, 1f, t);
+                }
+                else
+                {
+                    popScale = 1f;
+                }
+
+                label.Element.style.scale = new Scale(new Vector2(popScale, popScale));
                 label.Element.style.opacity = visible ? Mathf.Min(1f, (1f - progress) * 3f) : 0f;
             }
 

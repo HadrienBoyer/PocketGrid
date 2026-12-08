@@ -409,8 +409,13 @@ namespace PocketGrid.Editor
             var feedbackPool = gmGo.AddComponent<FeedbackPoolPlayer>();
             feedbackPool.SetChannels(feedbackEvents, audioEvents);
 
+            var presenter = gmGo.AddComponent<PocketGridFeedbackPresenter>();
+            presenter.SetChannel(feedbackEvents);
+
             var hud = gmGo.AddComponent<PocketGridHud>();
             hud.ConfigureReferences(gm, playerData.coins, playerData.health, playerData.keys, levelEvents, puzzleMode: false);
+
+            PocketGridSceneValidator.VerifyAndRepairGameManager(gm);
 
             // Camera
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -465,17 +470,50 @@ namespace PocketGrid.Editor
             pal.onPlayerAttack = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Attack.asset", cueSlash, vfxSlash, Color.white, true, 0.18f, 0.08f * shakeScale);
             pal.onPlayerDash = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Dash.asset", cueDash, vfxSlash, new Color(0.65f, 0.92f, 1f), true, 0.22f, 0.05f * shakeScale);
             pal.onEnemyHit = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Hit.asset", cueHit, vfxHit, new Color(1f, 0.42f, 0.35f), true, 0.34f, 0.22f * shakeScale);
+            ConfigurePopup(pal.onEnemyHit, "POW!", 30, new Color(1f, 0.48f, 0.32f), true, new Color(1f, 0.90f, 0.30f));
+
             pal.onEnemyDefeated = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Defeat.asset", cuePop, vfxHit, new Color(1f, 0.28f, 0.45f), false, 0f, 0.38f * shakeScale);
+            ConfigurePopup(pal.onEnemyDefeated, "HUGEE!", 38, new Color(1f, 0.86f, 0.24f), true, new Color(1f, 0.45f, 0.25f));
+
             pal.onPickupCoin = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Coin.asset", cueCoin, vfxLoot, new Color(0.32f, 1f, 0.58f), false, 0f, 0.04f * shakeScale);
+            ConfigurePopup(pal.onPickupCoin, "+10!", 26, new Color(0.45f, 1f, 0.62f), false, Color.white);
+
             pal.onPickupKey = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Key.asset", cueKey, vfxLoot, new Color(1f, 0.86f, 0.24f), false, 0f, 0.16f * shakeScale);
+            ConfigurePopup(pal.onPickupKey, "KEY!", 32, new Color(1f, 0.88f, 0.28f), false, Color.white);
+
             pal.onPickupHealth = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Heart.asset", cueKey, vfxLoot, new Color(1f, 0.36f, 0.56f), false, 0f, 0.08f * shakeScale);
+            ConfigurePopup(pal.onPickupHealth, "+HP!", 28, new Color(1f, 0.44f, 0.62f), false, Color.white);
+
             pal.onInteractSuccess = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Chest.asset", cueKey, vfxLoot, new Color(1f, 0.84f, 0.24f), true, 0.35f, 0.28f * shakeScale);
+            ConfigurePopup(pal.onInteractSuccess, "OPEN!", 34, new Color(1f, 0.88f, 0.32f), true, new Color(1f, 0.85f, 0.25f));
+
             pal.onInteractLocked = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Locked.asset", cueLocked, null, new Color(1f, 0.4f, 0.35f), true, 0.22f, 0.14f * shakeScale);
+            ConfigurePopup(pal.onInteractLocked, "LOCKED!", 26, new Color(1f, 0.42f, 0.38f), false, Color.white);
+
             pal.onTriggerActivated = PocketGridMediaSynth.CreateFeedbackCue(DataFolder + $"/FB_{tag}_Portal.asset", cueKey, vfxLoot, new Color(0.28f, 0.92f, 1f), true, 0.25f, 0.32f * shakeScale);
+            ConfigurePopup(pal.onTriggerActivated, "CLEAR!", 40, new Color(0.36f, 0.94f, 1f), false, Color.white);
+
             pal.onVictoryToast = pal.onInteractSuccess;
             pal.onDefeatToast = pal.onInteractLocked;
             EditorUtility.SetDirty(pal);
             return pal;
+        }
+
+        private static void ConfigurePopup(FeedbackCueSO cue, string text, int size, Color color, bool outlineHit, Color hitOutlineCol)
+        {
+            if (cue == null) return;
+            cue.popupText = text;
+            cue.popupFont = StudioBrand.Heading;
+            cue.popupFontSize = size;
+            cue.popupTextColor = color;
+            cue.popupOutlineColor = new Color(0.06f, 0.05f, 0.09f, 1f);
+            cue.popupOutlineWidth = 2.6f;
+            cue.popupBounceScale = 1.4f;
+            cue.triggerHitOutline = outlineHit;
+            cue.hitOutlineColor = hitOutlineCol;
+            cue.hitOutlineThickness = 0.10f;
+            cue.hitOutlineDuration = 0.18f;
+            EditorUtility.SetDirty(cue);
         }
 
         // --- Prefab Builders (2D Retro + 3D Remix) ---

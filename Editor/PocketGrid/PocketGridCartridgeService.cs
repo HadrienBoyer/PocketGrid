@@ -93,7 +93,8 @@ namespace PocketGrid.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
-            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            var opened = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            PocketGridSceneValidator.VerifyAndRepairScene(opened, saveIfModified: true);
             EditorApplication.isPlaying = true;
         }
 
@@ -382,8 +383,13 @@ namespace PocketGrid.Editor
             var feedbackPool = gmGo.AddComponent<FeedbackPoolPlayer>();
             feedbackPool.SetChannels(feedbackEvents, audioEvents);
 
+            var presenter = gmGo.AddComponent<PocketGridFeedbackPresenter>();
+            presenter.SetChannel(feedbackEvents);
+
             var hud = gmGo.AddComponent<PocketGridHud>();
             hud.ConfigureReferences(gm, coinsVar, hpVar, keysVar, levelEvents, db.cartridgeMode == CartridgeMode.Puzzle2D);
+
+            PocketGridSceneValidator.VerifyAndRepairGameManager(gm);
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();

@@ -17,13 +17,14 @@ namespace PocketGrid.Editor
         Hub = 0,
         Map = 1,
         Blocks = 2,
-        Juice = 3
+        Juice = 3,
+        Settings = 4
     }
 
     /// <summary>
     /// Unified PICO-8 inspired PocketGrid Lite Studio window.
-    /// Houses Hub, 1. Map Blockout, 2. Blocks & Rules, and 3. Juice & FX in one zero-clutter workspace
-    /// with contextual Play 2D / Play 3D buttons for any Cartridge.
+    /// Houses Hub, 1. Map Blockout, 2. Blocks & Rules, 3. Juice & FX, and Beginner Settings
+    /// with contextual Play 2D / Play 3D buttons, a first-time Big-Arrow Walkthrough, and creator contacts.
     /// </summary>
     public sealed class PocketGridStudioWindow : EditorWindow
     {
@@ -34,8 +35,21 @@ namespace PocketGrid.Editor
 
         private readonly LevelEditingSession session = new LevelEditingSession();
         private VisualElement navBarHost;
+        private VisualElement playBannerHost;
         private VisualElement tabBodyHost;
         private RichTooltipOverlay richTooltip;
+        private PocketGridTutorialOverlay tutorialOverlay;
+
+        // Tutorial spotlight target refs
+        private Button hubTabBtn;
+        private Button mapTabBtn;
+        private Button blocksTabBtn;
+        private Button juiceTabBtn;
+        private Button settingsTabBtn;
+        private VisualElement playButtonsHost;
+        private VisualElement firstTwoGamesHost;
+        private VisualElement blocksRulesHost;
+        private VisualElement juiceSpotlightHost;
 
         // Map tab refs
         private LevelGridView gridView;
@@ -59,6 +73,27 @@ namespace PocketGrid.Editor
 
         [MenuItem("Tools/PocketGrid/3. Juice & FX", false, 3)]
         public static void OpenJuice() => OpenTab(PocketGridTab.Juice);
+
+        [MenuItem("Tools/PocketGrid/Restart Beginner Tutorial", false, 35)]
+        public static void StartBeginnerTour()
+        {
+            var win = GetWindow<PocketGridStudioWindow>();
+            win.titleContent = new GUIContent("PocketGrid Studio", StudioBrand.Mark);
+            win.minSize = new Vector2(880, 560);
+            if (win.database == null)
+                win.SetDatabase(PocketGridCartridgeService.FindDefaultCartridge(), rebuildUi: false);
+            win.activeTab = PocketGridTab.Hub;
+            win.RebuildAll();
+            win.Show();
+            win.LaunchTutorialOverlay();
+        }
+
+        public static void NotifyPreferencesChanged()
+        {
+            if (!HasOpenInstances<PocketGridStudioWindow>()) return;
+            var win = GetWindow<PocketGridStudioWindow>(utility: false, title: null, focus: false);
+            win?.RebuildAll();
+        }
 
         public static void OpenTab(PocketGridTab tab, GameDatabase targetDb = null, HotspotDefinition focusBlock = null)
         {
@@ -96,6 +131,7 @@ namespace PocketGrid.Editor
         private void HandlePlayModeChanged(PlayModeStateChange _)
         {
             RebuildNavBar();
+            RebuildPlayModeBanner();
         }
 
         private void HandleUndo()
@@ -131,6 +167,9 @@ namespace PocketGrid.Editor
             navBarHost = new VisualElement();
             root.Add(navBarHost);
 
+            playBannerHost = new VisualElement();
+            root.Add(playBannerHost);
+
             tabBodyHost = new VisualElement();
             tabBodyHost.style.flexGrow = 1;
             tabBodyHost.style.flexDirection = FlexDirection.Column;
@@ -139,14 +178,142 @@ namespace PocketGrid.Editor
             richTooltip = new RichTooltipOverlay();
             root.Add(richTooltip);
 
+            tutorialOverlay = new PocketGridTutorialOverlay();
+            root.Add(tutorialOverlay);
+
             if (database == null)
                 database = PocketGridCartridgeService.FindDefaultCartridge();
 
             RebuildAll();
+
+            // Auto-launch the big-arrow beginner walkthrough on first arrival!
+            if (PocketGridPreferences.AutoStartTutorialOnFirstOpen && !PocketGridPreferences.TutorialCompleted)
+            {
+                root.schedule.Execute(LaunchTutorialOverlay).ExecuteLater(80);
+            }
+        }
+
+        private void LaunchTutorialOverlay()
+        {
+            if (tutorialOverlay == null) return;
+
+            var steps = new[]
+            {
+                new PocketGridTutorialOverlay.TutorialStep
+                {
+                    Badge = "WELCOME  ·  NO CODING NEEDED",
+                    Title = "Welcome to PocketGrid Lite!",
+                    Body = "New to Unity or game engines? Relax — you don't need to know any scary code or jargon here! " +
+                           "This quick 60-second big-arrow tour walks through every module of PocketGrid, and ends by showing you your first two playable games (2D & 3D!).",
+                    Tip = "PocketGrid Lite will remain FREE FOREVER <3 — and if you ever feel stuck, I provide FREE personal help with a PocketGrid license (plus Discord & Email support!).",
+                    RequiredTab = PocketGridTab.Hub,
+                    TargetProvider = null
+                },
+                new PocketGridTutorialOverlay.TutorialStep
+                {
+                    Badge = "MODULE 0  ·  CARTRIDGE HUB",
+                    Title = "The Hub: Pick or Create a Game Cartridge",
+                    Body = "Think of a 'Cartridge' like a Game Boy cartridge — it holds one complete game (its rooms, blocks, and art). " +
+                           "From the Hub you can launch the 3 starter games in 1 click, or hit '+ New Blank Cartridge' to create your own playable 2D & 3D room.",
+                    ArrowCaption = "Click 'Hub' anytime to switch games or start a brand-new Cartridge",
+                    Tip = "Tip: Don't know a Unity word? Click '? Guide' → 'Plain-English Glossary' anytime!",
+                    RequiredTab = PocketGridTab.Hub,
+                    TargetProvider = () => hubTabBtn
+                },
+                new PocketGridTutorialOverlay.TutorialStep
+                {
+                    Badge = "MODULE 1  ·  1. MAP BLOCKOUT",
+                    Title = "1. Map: Paint Your Room Like Graph Paper!",
+                    Body = "Pick any Block tile on the left (Stone Wall, Hero, Slime, Golden Key, Chest, Exit Portal), then click & drag on the center grid to build your room! " +
+                           "The green Level Coach bar at the bottom always tells you if your room is ready to play.",
+                    ArrowCaption = "These chunky Block tiles are your paintbrushes — hover any tile for a quick tip!",
+                    Tip = "Shortcuts: [1] Select · [2] Paint · [3] Erase · Right-click any Block tile for its 30s guide · Ctrl+Z / Cmd+Z to Undo!",
+                    RequiredTab = PocketGridTab.Map,
+                    TargetProvider = () => (VisualElement)paletteScroll ?? mapTabBtn
+                },
+                new PocketGridTutorialOverlay.TutorialStep
+                {
+                    Badge = "MODULE 2  ·  2. BLOCKS & SAFETY LOCK",
+                    Title = "2. Blocks: Simple Rules + Beginner Safety Lock",
+                    Body = "Want your Hero to run faster, Slimes to have more Health, or a Chest to require a Key? Edit those simple, safe numbers right here — zero coding!",
+                    ArrowCaption = "Safe Gameplay Rules live here — and Unity's scary Advanced Inspector is LOCKED by default!",
+                    Tip = "Beginner Safety Lock (ON by default): 'DO NOT let me look for Advanced Inspector' protects you from raw Unity parameters that CAN BREAK YOUR GAME! You can adjust it anytime in Settings.",
+                    RequiredTab = PocketGridTab.Blocks,
+                    TargetProvider = () => blocksRulesHost ?? blocksTabBtn
+                },
+                new PocketGridTutorialOverlay.TutorialStep
+                {
+                    Badge = "MODULE 3  ·  3. JUICE & FX",
+                    Title = "3. Juice: Art Swaps, Screen Shake & Sound FX",
+                    Body = "'Juice' is game-dev slang for screen shake, bouncy animations, sparkles, and sound effects! " +
+                           "Here you can try 1-click presets (Retro Crisp, Heavy 3D, Funky Bounce), preview SFX, and swap each Block's 2D Sprite or 3D Model ('Prefab') without touching your map.",
+                    ArrowCaption = "Try 1-click Juice Presets & ▶ Test SFX right inside the editor!",
+                    Tip = "Because every Block holds BOTH a 2D Prefab and a 3D Prefab, one map automatically works in 2D and 3D!",
+                    RequiredTab = PocketGridTab.Juice,
+                    TargetProvider = () => juiceSpotlightHost ?? juiceTabBtn
+                },
+                new PocketGridTutorialOverlay.TutorialStep
+                {
+                    Badge = "PLAYTEST IN 1 CLICK",
+                    Title = "The Play Bar: Test 2D or 3D Anytime!",
+                    Body = "Whenever you want to try your changes, click ▶ Play 2D or ▶ Play 3D right here in the top-right corner! " +
+                           "When you're done testing, click ■ Stop so Unity saves your next edits.",
+                    ArrowCaption = "Green = 2D Retro Mode  ·  Orange = 3D Remix Mode!",
+                    Tip = "Controls in Play Mode: WASD / Arrows to move · Space / Click to slash · Shift to dash · E to open chests · R to restart.",
+                    RequiredTab = PocketGridTab.Hub,
+                    TargetProvider = () => playButtonsHost
+                },
+                new PocketGridTutorialOverlay.TutorialStep
+                {
+                    Badge = "FIRST TWO GAMES  ·  2D & 3D MAGIC",
+                    Title = "Meet Your First 2 Games: 2D & 3D Dungeon!",
+                    Body = "Look right here at Game Demo 1 (2D Dungeon Crawler) and Game Demo 2 (3D Dungeon Crawler) — these two games are the heart of why PocketGrid is so cool!",
+                    ArrowCaption = "BOTH games share the EXACT SAME grid — edit once, play in 2D AND 3D!",
+                    RequiredTab = PocketGridTab.Hub,
+                    TargetProvider = () => firstTwoGamesHost ?? hubTabBtn,
+                    IsTwoGamesShowcase = true
+                }
+            };
+
+            tutorialOverlay.Configure(
+                steps,
+                switchTabCallback: tab =>
+                {
+                    if (activeTab != tab)
+                    {
+                        activeTab = tab;
+                        RebuildAll();
+                    }
+                },
+                play2DCallback: () =>
+                {
+                    var dungeonDb = AssetDatabase.LoadAssetAtPath<GameDatabase>(DungeonCartridgeGenerator.DatabasePath)
+                        ?? DungeonCartridgeGenerator.GenerateAll();
+                    PocketGridCartridgeService.PlayCartridge(dungeonDb, is3D: false);
+                },
+                play3DCallback: () =>
+                {
+                    var dungeonDb = AssetDatabase.LoadAssetAtPath<GameDatabase>(DungeonCartridgeGenerator.DatabasePath)
+                        ?? DungeonCartridgeGenerator.GenerateAll();
+                    PocketGridCartridgeService.PlayCartridge(dungeonDb, is3D: true);
+                },
+                completedCallback: RebuildNavBar);
+
+            tutorialOverlay.Start(0);
         }
 
         private void HandleShortcuts(KeyDownEvent evt)
         {
+            if (tutorialOverlay != null && tutorialOverlay.IsOpen)
+            {
+                if (evt.keyCode == KeyCode.Escape)
+                {
+                    tutorialOverlay.Close(markCompleted: true);
+                    evt.StopPropagation();
+                }
+                return;
+            }
+
             if (activeTab != PocketGridTab.Map) return;
             if (evt.target is TextField || evt.target is IntegerField || evt.target is FloatField) return;
 
@@ -171,7 +338,26 @@ namespace PocketGrid.Editor
         {
             if (navBarHost == null || tabBodyHost == null) return;
             RebuildNavBar();
+            RebuildPlayModeBanner();
             RebuildTabBody();
+        }
+
+        private void RebuildPlayModeBanner()
+        {
+            if (playBannerHost == null) return;
+            playBannerHost.Clear();
+
+            if (!EditorApplication.isPlaying) return;
+
+            var banner = new VisualElement();
+            banner.AddToClassList("pg-playmode-banner");
+            banner.Add(StudioBrand.Label(
+                "▶ Play Mode is running! Press ■ Stop before making permanent edits so Unity saves your changes.",
+                "pg-playmode-banner-text"));
+            var stopBtn = new Button(() => EditorApplication.isPlaying = false) { text = "■ Stop Playing" };
+            stopBtn.AddToClassList("pg-play-3d-btn");
+            banner.Add(stopBtn);
+            playBannerHost.Add(banner);
         }
 
         private void RebuildNavBar()
@@ -187,25 +373,39 @@ namespace PocketGrid.Editor
             brand.Add(StudioBrand.Label("POCKETGRID", "pg-brand-title", StudioBrand.Heading));
             bar.Add(brand);
 
-            AddNavTab(bar, "Hub", PocketGridTab.Hub);
-            AddNavTab(bar, "1. Map", PocketGridTab.Map);
-            AddNavTab(bar, "2. Blocks", PocketGridTab.Blocks);
-            AddNavTab(bar, "3. Juice", PocketGridTab.Juice);
+            hubTabBtn = AddNavTab(bar, "Hub", PocketGridTab.Hub, "Pick a starter game or create a new blank Cartridge");
+            mapTabBtn = AddNavTab(bar, "1. Map", PocketGridTab.Map, "Paint Walls, Hero, Enemies, Keys & Portals onto your grid");
+            blocksTabBtn = AddNavTab(bar, "2. Blocks", PocketGridTab.Blocks, "Edit simple gameplay rules (HP, speed, damage, keys)");
+            juiceTabBtn = AddNavTab(bar, "3. Juice", PocketGridTab.Juice, "Swap 2D/3D art, apply Juice presets, and preview SFX");
+            settingsTabBtn = AddNavTab(bar, "⚙ Settings", PocketGridTab.Settings, "Beginner Safety Lock (Hide Advanced Inspector) & comfort options");
 
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1;
             bar.Add(spacer);
 
-            if (database != null && activeTab != PocketGridTab.Hub)
+            if (database != null && activeTab != PocketGridTab.Hub && activeTab != PocketGridTab.Settings)
             {
                 var cartTag = StudioBrand.Label(database.gameTitle, "pg-status-pill", StudioBrand.Mono);
                 cartTag.style.marginRight = 6;
+                cartTag.tooltip = "Currently loaded Cartridge (game project)";
                 bar.Add(cartTag);
             }
 
-            var guideBtn = StudioBrand.Button("? Guide", () => PocketGridGuideWindow.Open(), false, "Open the built-in 30-second guides");
+            var tourBtn = StudioBrand.Button("Tour", LaunchTutorialOverlay, false, "Replay the big-arrow beginner walkthrough");
+            tourBtn.AddToClassList("pg-link-btn");
+            bar.Add(tourBtn);
+
+            var guideBtn = StudioBrand.Button("? Guide", () => PocketGridGuideWindow.Open(), false, "Open 30-second recipes & the Plain-English Glossary");
             guideBtn.AddToClassList("pg-link-btn");
             bar.Add(guideBtn);
+
+            var contactBtn = StudioBrand.Button("Help / Discord", PocketGridSupportWindow.Open, false, "Need help? Discord, Email & free help with a PocketGrid license!");
+            contactBtn.AddToClassList("pg-discord-btn");
+            bar.Add(contactBtn);
+
+            playButtonsHost = new VisualElement();
+            playButtonsHost.style.flexDirection = FlexDirection.Row;
+            playButtonsHost.style.alignItems = Align.Center;
 
             bool playing = EditorApplication.isPlaying;
             bool isPuzzle = database != null && database.cartridgeMode == CartridgeMode.Puzzle2D;
@@ -214,7 +414,7 @@ namespace PocketGrid.Editor
             {
                 var stopBtn = new Button(() => EditorApplication.isPlaying = false) { text = "■ Stop" };
                 stopBtn.AddToClassList("pg-play-3d-btn");
-                bar.Add(stopBtn);
+                playButtonsHost.Add(stopBtn);
             }
             else if (isPuzzle)
             {
@@ -224,7 +424,7 @@ namespace PocketGrid.Editor
                     tooltip = "Play this Puzzle Cartridge"
                 };
                 playPuzzle.AddToClassList("pg-play-btn");
-                bar.Add(playPuzzle);
+                playButtonsHost.Add(playPuzzle);
             }
             else
             {
@@ -234,7 +434,7 @@ namespace PocketGrid.Editor
                     tooltip = "Play the active Cartridge in 2D Retro mode"
                 };
                 p2d.AddToClassList("pg-play-btn");
-                bar.Add(p2d);
+                playButtonsHost.Add(p2d);
 
                 var p3d = new Button(() => PocketGridCartridgeService.PlayCartridge(database, is3D: true))
                 {
@@ -242,13 +442,14 @@ namespace PocketGrid.Editor
                     tooltip = "Play the EXACT SAME grid in 3D Remix mode"
                 };
                 p3d.AddToClassList("pg-play-3d-btn");
-                bar.Add(p3d);
+                playButtonsHost.Add(p3d);
             }
 
+            bar.Add(playButtonsHost);
             navBarHost.Add(bar);
         }
 
-        private void AddNavTab(VisualElement bar, string label, PocketGridTab tab)
+        private Button AddNavTab(VisualElement bar, string label, PocketGridTab tab, string tooltip)
         {
             var btn = new Button(() =>
             {
@@ -256,16 +457,23 @@ namespace PocketGrid.Editor
                 richTooltip?.Hide();
                 RebuildAll();
             })
-            { text = label };
+            {
+                text = label,
+                tooltip = tooltip
+            };
             btn.AddToClassList("pg-nav-tab");
             if (activeTab == tab) btn.AddToClassList("pg-nav-tab-active");
             bar.Add(btn);
+            return btn;
         }
 
         private void RebuildTabBody()
         {
             tabBodyHost.Clear();
             richTooltip?.Hide();
+            firstTwoGamesHost = null;
+            blocksRulesHost = null;
+            juiceSpotlightHost = null;
 
             switch (activeTab)
             {
@@ -273,6 +481,7 @@ namespace PocketGrid.Editor
                 case PocketGridTab.Map: BuildMapTab(); break;
                 case PocketGridTab.Blocks: BuildBlocksTab(); break;
                 case PocketGridTab.Juice: BuildJuiceTab(); break;
+                case PocketGridTab.Settings: BuildSettingsTab(); break;
             }
         }
 
@@ -286,11 +495,44 @@ namespace PocketGrid.Editor
             scroll.AddToClassList("pg-hub-scroll");
             tabBodyHost.Add(scroll);
 
-            scroll.Add(StudioBrand.Label("Starter Cartridges", "pg-hub-heading", StudioBrand.Heading));
+            var headingRow = new VisualElement();
+            headingRow.style.flexDirection = FlexDirection.Row;
+            headingRow.style.alignItems = Align.Center;
+            headingRow.style.justifyContent = Justify.SpaceBetween;
+            headingRow.style.flexWrap = Wrap.Wrap;
+            headingRow.style.marginBottom = 4;
+
+            headingRow.Add(StudioBrand.Label("Starter Cartridges", "pg-hub-heading", StudioBrand.Heading));
+
+            var quickRow = new VisualElement();
+            quickRow.AddToClassList("ttgs-row");
+            var replayBtn = StudioBrand.Button("Start Big-Arrow Beginner Tour", LaunchTutorialOverlay, true,
+                "Launch the visual walkthrough of every PocketGrid module + your first 2 games");
+            quickRow.Add(replayBtn);
+            var glossaryBtn = StudioBrand.Button("Plain-English Glossary", () => PocketGridGuideWindow.OpenTopic("glossary"), false,
+                "Don't know a Unity word? Read simple everyday explanations here!");
+            glossaryBtn.AddToClassList("pg-link-btn");
+            quickRow.Add(glossaryBtn);
+            headingRow.Add(quickRow);
+            scroll.Add(headingRow);
+
             scroll.Add(StudioBrand.Label(
                 "Click Play to test immediately, or Open Map to paint Blocks on the grid. " +
-                "Cartridge 1 (2D) and Cartridge 2 (3D Remix) share the EXACT SAME grid data — edit once, play in 2D and 3D!",
+                "Game 1 (2D) and Game 2 (3D Remix) share the EXACT SAME grid data — edit once, play in 2D and 3D!",
                 "pg-hub-sub"));
+
+            // Highlight banner explaining why the first two games (2D & 3D) are so cool!
+            if (PocketGridPreferences.ShowPlainEnglishHints)
+            {
+                var magicBox = new VisualElement();
+                magicBox.AddToClassList("pg-magic-callout");
+                magicBox.Add(StudioBrand.Label("WHY YOUR FIRST 2 GAMES ARE SO COOL  ·  1 GRID → 2 GAMES", "pg-free-badge", StudioBrand.Mono));
+                magicBox.Add(StudioBrand.Label(
+                    "Both '2D Dungeon Crawler' and '3D Dungeon Crawler' read the EXACT SAME single map grid! " +
+                    "Try playing 2D first, then play 3D Remix — then open '1. Map', move a Slime or paint a wall, and watch BOTH games transform instantly!",
+                    "pg-help-body"));
+                scroll.Add(magicBox);
+            }
 
             var grid = new VisualElement();
             grid.AddToClassList("pg-cartridge-grid");
@@ -299,7 +541,11 @@ namespace PocketGrid.Editor
             var dungeonDb = AssetDatabase.LoadAssetAtPath<GameDatabase>(DungeonCartridgeGenerator.DatabasePath);
             var sokoDb = AssetDatabase.LoadAssetAtPath<GameDatabase>(SokoBananaCartridgeGenerator.DatabasePath);
 
-            grid.Add(BuildCartridgeCard(
+            // Group Game 1 (2D) and Game 2 (3D) together so the beginner tour can spotlight both!
+            firstTwoGamesHost = new VisualElement();
+            firstTwoGamesHost.AddToClassList("pg-two-games-group");
+
+            firstTwoGamesHost.Add(BuildCartridgeCard(
                 badge: "GAME DEMO 1  ·  2D RETRO",
                 badgeClass: "pg-cartridge-badge",
                 title: "2D Dungeon Crawler",
@@ -310,7 +556,7 @@ namespace PocketGrid.Editor
                 onPlay: () => PocketGridCartridgeService.PlayCartridge(dungeonDb ?? DungeonCartridgeGenerator.GenerateAll(), is3D: false),
                 onEdit: () => { SetDatabase(dungeonDb ?? DungeonCartridgeGenerator.GenerateAll(), false); activeTab = PocketGridTab.Map; RebuildAll(); }));
 
-            grid.Add(BuildCartridgeCard(
+            firstTwoGamesHost.Add(BuildCartridgeCard(
                 badge: "GAME DEMO 2  ·  3D REMIX",
                 badgeClass: "pg-cartridge-badge-3d",
                 title: "3D Dungeon Crawler",
@@ -320,6 +566,8 @@ namespace PocketGrid.Editor
                 thumbPath: DungeonCartridgeGenerator.Thumb3DPath,
                 onPlay: () => PocketGridCartridgeService.PlayCartridge(dungeonDb ?? DungeonCartridgeGenerator.GenerateAll(), is3D: true),
                 onEdit: () => { SetDatabase(dungeonDb ?? DungeonCartridgeGenerator.GenerateAll(), false); activeTab = PocketGridTab.Map; RebuildAll(); }));
+
+            grid.Add(firstTwoGamesHost);
 
             grid.Add(BuildCartridgeCard(
                 badge: "GAME DEMO 3  ·  FUNKY PUZZLE",
@@ -337,7 +585,7 @@ namespace PocketGrid.Editor
             blank.AddToClassList("pg-cartridge-card-dashed");
             blank.Add(StudioBrand.Label("+ New Blank Cartridge", "pg-cartridge-title", StudioBrand.Heading));
             blank.Add(StudioBrand.Label("Creates a playable 12×8 room with Hero, Walls, Key, Chest & Slime — ready for 2D & 3D!", "pg-cartridge-desc"));
-            var nameInput = new TextField { value = "MyCartridge" };
+            var nameInput = new TextField { value = "MyCartridge", tooltip = "Give your new mini-game a name!" };
             nameInput.style.marginBottom = 8;
             blank.Add(nameInput);
             blank.Add(StudioBrand.Button("Create & Open Map", () =>
@@ -379,6 +627,19 @@ namespace PocketGrid.Editor
                 scroll.Add(customGrid);
             }
 
+            // Quick Controls Cheat Sheet for beginners
+            var controlsCard = new VisualElement();
+            controlsCard.AddToClassList("pg-card");
+            controlsCard.Add(StudioBrand.Label("Quick Controls Cheat Sheet (In Play Mode)", "pg-card-title", StudioBrand.Heading));
+            controlsCard.Add(StudioBrand.Label(
+                "Move: WASD / Arrow Keys   ·   Sword Slash: Space / Left Click / J   ·   Dash: Shift / Right Click   ·   " +
+                "Open Chest/Door: E   ·   Undo (SokoBanana): Z / Backspace   ·   Restart Room: R   ·   Pause & Volume: Esc",
+                "pg-help-body"));
+            scroll.Add(controlsCard);
+
+            // Warm Creator Support & Contacts Banner right on the Hub!
+            scroll.Add(PocketGridSupport.BuildSupportBannerCard());
+
             // Status Footer
             var footer = new VisualElement();
             footer.AddToClassList("pg-status-footer");
@@ -399,18 +660,32 @@ namespace PocketGrid.Editor
             AddStatusPill(footer, urpActive ? "URP Ready" : "URP Setup Needed", urpActive,
                 urpActive ? "Universal Render Pipeline is active." : "Assign a URP asset in Project Settings > Graphics.");
 
+            if (PocketGridPreferences.HideAdvancedInspector)
+            {
+                AddStatusPill(footer, "Safety Lock ON", true, "Advanced Inspector is safely hidden (toggle in ⚙ Settings).");
+            }
+
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1;
             footer.Add(spacer);
 
             footer.Add(StudioBrand.Button("Rebuild All Demos", () =>
             {
+                if (PocketGridPreferences.ConfirmDestructiveActions)
+                {
+                    bool ok = EditorUtility.DisplayDialog(
+                        "Rebuild All Starter Demos?",
+                        "This refreshes the 3 starter demo cartridges (2D Dungeon, 3D Dungeon, SokoBanana) back to their default rooms.\n\nYour own custom cartridges will NOT be touched. Continue?",
+                        "Yes, Rebuild Demos",
+                        "Cancel");
+                    if (!ok) return;
+                }
                 DungeonCartridgeGenerator.GenerateAll();
                 SokoBananaCartridgeGenerator.GenerateAll();
                 RebuildAll();
             }, false, "Generate or refresh all 3 PocketGrid starter cartridges and playable scenes"));
 
-            var guideBtn = StudioBrand.Button("📖 Interactive Guide", () => PocketGridGuideWindow.Open(), false);
+            var guideBtn = StudioBrand.Button("Interactive Guide", () => PocketGridGuideWindow.Open(), false);
             guideBtn.AddToClassList("pg-link-btn");
             footer.Add(guideBtn);
 
@@ -667,7 +942,11 @@ namespace PocketGrid.Editor
                     bar.style.backgroundColor = c;
                     tile.Add(bar);
 
-                    tile.RegisterCallback<PointerEnterEvent>(evt => richTooltip?.Show(captured, evt.position, rootVisualElement.worldBound));
+                    tile.RegisterCallback<PointerEnterEvent>(evt =>
+                    {
+                        if (PocketGridPreferences.ShowRichHoverTooltips)
+                            richTooltip?.Show(captured, evt.position, rootVisualElement.worldBound);
+                    });
                     tile.RegisterCallback<PointerLeaveEvent>(_ => richTooltip?.Hide());
 
                     tile.RegisterCallback<PointerDownEvent>(evt =>
@@ -741,6 +1020,7 @@ namespace PocketGrid.Editor
                     "Click any Block tile on the left to paint it onto the grid. Right-click a Block for its 30s guide. Keys 1/2/3 switch tools.",
                     "pg-help-body"));
                 rightPane.Add(roomCard);
+                AddRightPaneSupportCard();
                 return;
             }
 
@@ -751,7 +1031,7 @@ namespace PocketGrid.Editor
             card.Add(StudioBrand.Label(tip.RoleBadge, "pg-tooltip-badge", StudioBrand.Mono));
             card.Add(StudioBrand.Label(targetDef.displayName, "pg-card-title", StudioBrand.Heading));
 
-            var nameField = new TextField("Name") { value = targetDef.displayName };
+            var nameField = new TextField("Name") { value = targetDef.displayName, tooltip = "Display name of this Block in your palette" };
             nameField.RegisterValueChangedCallback(evt =>
             {
                 Undo.RecordObject(targetDef, "Rename Block");
@@ -762,7 +1042,7 @@ namespace PocketGrid.Editor
             });
             card.Add(nameField);
 
-            var colorField = new ColorField("Grid Color") { value = targetDef.editorColor, showAlpha = false };
+            var colorField = new ColorField("Grid Color") { value = targetDef.editorColor, showAlpha = false, tooltip = "Color tint shown on the map grid" };
             colorField.RegisterValueChangedCallback(evt =>
             {
                 Undo.RecordObject(targetDef, "Change Block Color");
@@ -776,7 +1056,7 @@ namespace PocketGrid.Editor
             if (session.Selected != null)
             {
                 var p = session.Selected;
-                var labelField = new TextField("Cell Label") { value = p.overrideLabel ?? "" };
+                var labelField = new TextField("Cell Label") { value = p.overrideLabel ?? "", tooltip = "Optional custom note displayed on this specific cell" };
                 labelField.RegisterValueChangedCallback(evt =>
                 {
                     Undo.RecordObject(currentLevel, "Edit Cell Label");
@@ -786,7 +1066,7 @@ namespace PocketGrid.Editor
                 });
                 card.Add(labelField);
 
-                var enabledToggle = new Toggle("Active in Play Mode") { value = p.enabled };
+                var enabledToggle = new Toggle("Active in Play Mode") { value = p.enabled, tooltip = "Uncheck to temporarily hide this Block when testing" };
                 enabledToggle.RegisterValueChangedCallback(evt =>
                 {
                     Undo.RecordObject(currentLevel, "Toggle Block Active");
@@ -813,10 +1093,33 @@ namespace PocketGrid.Editor
             helpCard.Add(StudioBrand.Label("? Help & Tips", "pg-card-title", StudioBrand.Heading));
             helpCard.Add(StudioBrand.Label(tip.ShortSummary, "pg-help-body"));
             helpCard.Add(StudioBrand.Label(tip.HowToUse, "pg-help-body"));
-            var docBtn = StudioBrand.Button("📖 Open 30s Guide", () => PocketGridGuideWindow.OpenTopic(tip.GuideId), false);
+
+            var guideRow = new VisualElement();
+            guideRow.AddToClassList("ttgs-row");
+            var docBtn = StudioBrand.Button("Open 30s Guide", () => PocketGridGuideWindow.OpenTopic(tip.GuideId), false);
             docBtn.AddToClassList("pg-link-btn");
-            helpCard.Add(docBtn);
+            guideRow.Add(docBtn);
+
+            var glossBtn = StudioBrand.Button("Glossary", () => PocketGridGuideWindow.OpenTopic("glossary"), false, "Plain-English definitions of Unity & PocketGrid words");
+            glossBtn.AddToClassList("pg-link-btn");
+            guideRow.Add(glossBtn);
+
+            helpCard.Add(guideRow);
             rightPane.Add(helpCard);
+
+            AddRightPaneSupportCard();
+        }
+
+        private void AddRightPaneSupportCard()
+        {
+            var sup = new VisualElement();
+            sup.AddToClassList("pg-card");
+            sup.Add(StudioBrand.Label("Stuck? Ask Me!", "pg-card-title", StudioBrand.Heading));
+            sup.Add(StudioBrand.Label(
+                "Lite is FREE FOREVER <3. Free personal help with a PocketGrid license!",
+                "pg-beginner-hint"));
+            sup.Add(PocketGridSupport.BuildCompactContactStrip(includeCopyButton: false));
+            rightPane.Add(sup);
         }
 
         private void RefreshCoachBar()
@@ -948,8 +1251,9 @@ namespace PocketGrid.Editor
             parent.Add(btn);
         }
 
-        private static void RenderBlockRules(VisualElement detailPane, HotspotDefinition def)
+        private void RenderBlockRules(VisualElement detailPane, HotspotDefinition def)
         {
+            bool hints = PocketGridPreferences.ShowPlainEnglishHints;
             var tip = BlockHelpCatalog.ForDefinition(def);
             detailPane.Add(StudioBrand.Label(tip.RoleBadge, "pg-tooltip-badge", StudioBrand.Mono));
             detailPane.Add(StudioBrand.Label(def.displayName, "pg-hub-heading", StudioBrand.Heading));
@@ -957,57 +1261,102 @@ namespace PocketGrid.Editor
 
             var card = new VisualElement();
             card.AddToClassList("pg-card");
-            card.Add(StudioBrand.Label("Core Gameplay Rules", "pg-card-title", StudioBrand.Heading));
+            card.Add(StudioBrand.Label("Core Gameplay Rules (Safe to Edit!)", "pg-card-title", StudioBrand.Heading));
 
-            var nameField = new TextField("Block Name") { value = def.displayName };
+            var nameField = new TextField("Block Name") { value = def.displayName, tooltip = "Friendly name shown in the Map palette" };
             nameField.RegisterValueChangedCallback(e => { Undo.RecordObject(def, "Edit Block"); def.displayName = e.newValue; EditorUtility.SetDirty(def); });
             card.Add(nameField);
 
-            var descField = new TextField("Tooltip Description") { value = def.description ?? "", multiline = true };
+            var descField = new TextField("Tooltip Description") { value = def.description ?? "", multiline = true, tooltip = "Plain-English description shown when hovering this Block" };
             descField.RegisterValueChangedCallback(e => { Undo.RecordObject(def, "Edit Block"); def.description = e.newValue; EditorUtility.SetDirty(def); });
             card.Add(descField);
 
             switch (def)
             {
                 case PlayerDefinition p:
-                    AddIntField(card, "Max Health", p.maxHealth, v => p.maxHealth = Mathf.Max(1, v), p);
-                    AddFloatField(card, "Move Speed", p.moveSpeed, v => p.moveSpeed = Mathf.Max(0.5f, v), p);
-                    AddIntField(card, "Sword Damage", p.attackDamage, v => p.attackDamage = Mathf.Max(1, v), p);
+                    AddIntField(card, "Max Health", p.maxHealth, v => p.maxHealth = Mathf.Max(1, v), p, "How many hits your Hero can take before Game Over.");
+                    AddFloatField(card, "Move Speed", p.moveSpeed, v => p.moveSpeed = Mathf.Max(0.5f, v), p, "How fast your Hero runs (6.5 is a snappy default).");
+                    AddIntField(card, "Sword Damage", p.attackDamage, v => p.attackDamage = Mathf.Max(1, v), p, "How much HP your Hero's sword takes off an Enemy per slash.");
                     break;
                 case EnemyDefinition e:
-                    AddIntField(card, "Health", e.maxHealth, v => e.maxHealth = Mathf.Max(1, v), e);
-                    AddFloatField(card, "Chase Speed", e.moveSpeed, v => e.moveSpeed = Mathf.Max(0.5f, v), e);
-                    AddIntField(card, "Contact Damage", e.contactDamage, v => e.contactDamage = Mathf.Max(0, v), e);
-                    AddIntField(card, "Coin Reward", e.rewardCoins, v => e.rewardCoins = Mathf.Max(0, v), e);
+                    AddIntField(card, "Health", e.maxHealth, v => e.maxHealth = Mathf.Max(1, v), e, "How many hits it takes to defeat this Enemy.");
+                    AddFloatField(card, "Chase Speed", e.moveSpeed, v => e.moveSpeed = Mathf.Max(0.5f, v), e, "How fast this Enemy chases your Hero.");
+                    AddIntField(card, "Contact Damage", e.contactDamage, v => e.contactDamage = Mathf.Max(0, v), e, "How much HP your Hero loses when bumping into this Enemy.");
+                    AddIntField(card, "Coin Reward", e.rewardCoins, v => e.rewardCoins = Mathf.Max(0, v), e, "Coins dropped when this Enemy is defeated.");
                     break;
                 case PickableDefinition pk:
-                    AddIntField(card, "Amount", pk.amount, v => pk.amount = Mathf.Max(1, v), pk);
-                    var keyField = new TextField("Item / Key ID") { value = pk.itemKey ?? "" };
+                    AddIntField(card, "Amount", pk.amount, v => pk.amount = Mathf.Max(1, v), pk, "How many Coins, Hearts, or Keys this pickup gives.");
+                    var keyField = new TextField("Item / Key ID") { value = pk.itemKey ?? "", tooltip = "A matching codeword like 'gold_key' that unlocks a Chest with the same Required Key ID" };
                     keyField.RegisterValueChangedCallback(e => { Undo.RecordObject(pk, "Edit Block"); pk.itemKey = e.newValue; EditorUtility.SetDirty(pk); });
                     card.Add(keyField);
+                    if (hints)
+                        card.Add(StudioBrand.Label("Tip: Key ID is just a matching codeword (e.g. 'gold_key'). Put the same word on a Chest to link them!", "pg-beginner-hint"));
                     break;
                 case InteractableDefinition ia:
-                    var reqKey = new TextField("Required Key ID (empty = unlocked)") { value = ia.requiredKeyId ?? "" };
+                    var reqKey = new TextField("Required Key ID (empty = unlocked)") { value = ia.requiredKeyId ?? "", tooltip = "Leave blank for an unlocked Chest, or enter a Key ID like 'gold_key'" };
                     reqKey.RegisterValueChangedCallback(e => { Undo.RecordObject(ia, "Edit Block"); ia.requiredKeyId = e.newValue; EditorUtility.SetDirty(ia); });
                     card.Add(reqKey);
+                    if (hints)
+                        card.Add(StudioBrand.Label("Tip: Leave empty if anyone can open it with [E], or type 'gold_key' to lock it until the Hero finds the Golden Key.", "pg-beginner-hint"));
                     break;
                 case ObstacleDefinition obs:
-                    var solidToggle = new Toggle("Solid (Blocks Movement)") { value = obs.isSolid };
+                    var solidToggle = new Toggle("Solid (Blocks Movement)") { value = obs.isSolid, tooltip = "If checked, Hero & Enemies cannot walk through this Block" };
                     solidToggle.RegisterValueChangedCallback(e => { Undo.RecordObject(obs, "Edit Block"); obs.isSolid = e.newValue; EditorUtility.SetDirty(obs); });
                     card.Add(solidToggle);
+                    if (hints)
+                        card.Add(StudioBrand.Label("Tip: Checked = solid wall you bump into. Unchecked = decorative prop you can walk over!", "pg-beginner-hint"));
                     break;
             }
 
+            blocksRulesHost = card;
             detailPane.Add(card);
 
-            var adv = new Foldout { text = "Advanced Inspector (optional)", value = false };
-            adv.Add(new InspectorElement(def));
-            detailPane.Add(adv);
+            // Beginner Safety Lock: Hide raw Unity Advanced Inspector by default!
+            if (PocketGridPreferences.HideAdvancedInspector)
+            {
+                var lockCard = new VisualElement();
+                lockCard.AddToClassList("pg-card");
+                lockCard.AddToClassList("pg-safety-card");
+                lockCard.Add(StudioBrand.Label("BEGINNER SAFETY LOCK  ·  ACTIVE", "pg-tooltip-badge", StudioBrand.Mono));
+                lockCard.Add(StudioBrand.Label("Advanced Unity Inspector Is Safely Hidden", "pg-card-title", StudioBrand.Heading));
+                lockCard.Add(StudioBrand.Label(
+                    "\"DO NOT let me look for Advanced Inspector\" is ON by default because raw Unity parameters CAN BREAK THE GAME if you do not know what exact parameter you are updating!\n" +
+                    "Need a special tweak? Ask me on Discord/Email, or unlock it in ⚙ Settings once you feel confident.",
+                    "pg-safety-note"));
+
+                var lockRow = new VisualElement();
+                lockRow.AddToClassList("ttgs-row");
+                lockRow.style.marginTop = 6;
+                lockRow.Add(StudioBrand.Button("Open ⚙ Settings", () =>
+                {
+                    activeTab = PocketGridTab.Settings;
+                    RebuildAll();
+                }, false));
+                var askBtn = StudioBrand.Button("Ask on Discord / Email", PocketGridSupportWindow.Open, false);
+                askBtn.AddToClassList("pg-discord-btn");
+                lockRow.Add(askBtn);
+                lockCard.Add(lockRow);
+
+                detailPane.Add(lockCard);
+            }
+            else
+            {
+                var warnBox = new VisualElement();
+                warnBox.AddToClassList("pg-caution-banner");
+                warnBox.Add(StudioBrand.Label(
+                    "Caution: Advanced Inspector is unlocked. Changing unknown raw Unity fields here CAN BREAK THE GAME! You can re-enable the Safety Lock anytime in ⚙ Settings.",
+                    "pg-safety-note"));
+                detailPane.Add(warnBox);
+
+                var adv = new Foldout { text = "Advanced Inspector (Raw Unity Fields — Use With Care)", value = false };
+                adv.Add(new InspectorElement(def));
+                detailPane.Add(adv);
+            }
         }
 
-        private static void AddIntField(VisualElement parent, string label, int initial, Action<int> setter, UnityEngine.Object target)
+        private static void AddIntField(VisualElement parent, string label, int initial, Action<int> setter, UnityEngine.Object target, string hint = null)
         {
-            var field = new IntegerField(label) { value = initial };
+            var field = new IntegerField(label) { value = initial, tooltip = hint ?? "" };
             field.RegisterValueChangedCallback(e =>
             {
                 Undo.RecordObject(target, "Edit Block Rule");
@@ -1015,11 +1364,13 @@ namespace PocketGrid.Editor
                 EditorUtility.SetDirty(target);
             });
             parent.Add(field);
+            if (!string.IsNullOrEmpty(hint) && PocketGridPreferences.ShowPlainEnglishHints)
+                parent.Add(StudioBrand.Label(hint, "pg-beginner-hint"));
         }
 
-        private static void AddFloatField(VisualElement parent, string label, float initial, Action<float> setter, UnityEngine.Object target)
+        private static void AddFloatField(VisualElement parent, string label, float initial, Action<float> setter, UnityEngine.Object target, string hint = null)
         {
-            var field = new FloatField(label) { value = initial };
+            var field = new FloatField(label) { value = initial, tooltip = hint ?? "" };
             field.RegisterValueChangedCallback(e =>
             {
                 Undo.RecordObject(target, "Edit Block Rule");
@@ -1027,11 +1378,16 @@ namespace PocketGrid.Editor
                 EditorUtility.SetDirty(target);
             });
             parent.Add(field);
+            if (!string.IsNullOrEmpty(hint) && PocketGridPreferences.ShowPlainEnglishHints)
+                parent.Add(StudioBrand.Label(hint, "pg-beginner-hint"));
         }
 
         // =========================================================================
-        // TAB 3: JUICE & FX
+        // TAB 3: JUICE & FX (VISUAL 3D / 2D / PARTICLES / AUDIO WAVEFORMS / POP-UP TYPOGRAPHY)
         // =========================================================================
+
+        private int selectedJuicePaletteIndex;
+        private int selectedJuiceCueIndex;
 
         private void BuildJuiceTab()
         {
@@ -1039,10 +1395,21 @@ namespace PocketGrid.Editor
             scroll.AddToClassList("pg-hub-scroll");
             tabBodyHost.Add(scroll);
 
-            scroll.Add(StudioBrand.Label("2D & 3D Visual Swaps + Juice", "pg-hub-heading", StudioBrand.Heading));
+            scroll.Add(StudioBrand.Label("Visual Studio: 3D Props, Particles, Audio Waves & Pop-Up Text", "pg-hub-heading", StudioBrand.Heading));
             scroll.Add(StudioBrand.Label(
-                "Each Block holds BOTH a 2D Retro Prefab and a 3D Prefab. Swap art, apply 1-click Juice Presets, or test SFX without touching your map!",
+                "Inspect every 3D prop, 2D sprite, live particle burst, and real audio waveform directly in visual tiles — plus customize popping feedback text ('+10!', 'HUGEE!') & character hit outlines!",
                 "pg-hub-sub"));
+
+            if (PocketGridPreferences.ShowPlainEnglishHints)
+            {
+                var explainCard = new VisualElement();
+                explainCard.AddToClassList("pg-card");
+                explainCard.Add(StudioBrand.Label(
+                    "Plain English: Drag inside any 3D box to rotate it 360°! Click any Audio Waveform to hear it with a live playhead! " +
+                    "Drag & drop a new 3D model, Sprite, Particle, or Sound directly onto any visual box (or click 'Pick') to swap it!",
+                    "pg-beginner-hint"));
+                scroll.Add(explainCard);
+            }
 
             if (database == null)
             {
@@ -1050,7 +1417,7 @@ namespace PocketGrid.Editor
                 return;
             }
 
-            // Juice Presets + SFX Tester
+            // 1. Visual Feedback Studio (Audio Waveform + Live 3D Particles + Pop-Up Text Typography + Hit Outline)
             var palettes = AssetDatabase.FindAssets("t:PrototypeFeedbackPaletteSO")
                 .Select(g => AssetDatabase.LoadAssetAtPath<PrototypeFeedbackPaletteSO>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(p => p != null)
@@ -1058,97 +1425,440 @@ namespace PocketGrid.Editor
 
             if (palettes.Count > 0)
             {
-                var presetCard = new VisualElement();
-                presetCard.AddToClassList("pg-card");
-                presetCard.Add(StudioBrand.Label("1-Click Juice Presets & SFX Preview", "pg-card-title", StudioBrand.Heading));
+                selectedJuicePaletteIndex = Mathf.Clamp(selectedJuicePaletteIndex, 0, palettes.Count - 1);
+                var activePalette = palettes[selectedJuicePaletteIndex];
 
-                foreach (var pal in palettes)
+                var studioCard = new VisualElement();
+                studioCard.AddToClassList("pg-card");
+                studioCard.Add(StudioBrand.Label("Feedback Studio: Audio Waveforms, 3D Particles, Pop-Up Text & Hit Outline", "pg-card-title", StudioBrand.Heading));
+
+                // Palette selector + 1-click Juice Presets
+                var topRow = new VisualElement();
+                topRow.AddToClassList("ttgs-row");
+                topRow.style.marginBottom = 8;
+
+                if (palettes.Count > 1)
                 {
-                    var capturedPal = pal;
-                    var row = new VisualElement();
-                    row.style.flexDirection = FlexDirection.Row;
-                    row.style.alignItems = Align.Center;
-                    row.style.flexWrap = Wrap.Wrap;
-                    row.style.marginBottom = 8;
-
-                    var lbl = StudioBrand.Label(capturedPal.name, "pg-status-pill", StudioBrand.Mono);
-                    lbl.style.marginRight = 8;
-                    row.Add(lbl);
-
-                    row.Add(StudioBrand.Button("Retro Crisp", () => PocketGridCartridgeService.ApplyJuicePreset(capturedPal, "Retro Crisp")));
-                    row.Add(StudioBrand.Button("Heavy 3D", () => PocketGridCartridgeService.ApplyJuicePreset(capturedPal, "Heavy 3D")));
-                    row.Add(StudioBrand.Button("Funky Bounce", () => PocketGridCartridgeService.ApplyJuicePreset(capturedPal, "Funky Bounce")));
-
-                    var sampleClip = capturedPal.onEnemyHit?.audioCue?.PickClip()
-                        ?? capturedPal.onPickupCoin?.audioCue?.PickClip()
-                        ?? capturedPal.onInteractSuccess?.audioCue?.PickClip();
-
-                    if (sampleClip != null)
+                    var palPopup = new PopupField<PrototypeFeedbackPaletteSO>(
+                        "Palette",
+                        palettes,
+                        activePalette,
+                        p => p.name,
+                        p => p.name);
+                    palPopup.style.minWidth = 220;
+                    palPopup.style.marginRight = 8;
+                    palPopup.RegisterValueChangedCallback(evt =>
                     {
-                        row.Add(StudioBrand.Button("▶ Test SFX", () => PocketGridCartridgeService.PreviewAudioClip(sampleClip), true));
-                    }
-
-                    presetCard.Add(row);
+                        selectedJuicePaletteIndex = palettes.IndexOf(evt.newValue);
+                        RebuildTabBody();
+                    });
+                    topRow.Add(palPopup);
                 }
-                scroll.Add(presetCard);
+                else
+                {
+                    var lbl = StudioBrand.Label(activePalette.name, "pg-status-pill", StudioBrand.Mono);
+                    lbl.style.marginRight = 8;
+                    topRow.Add(lbl);
+                }
+
+                topRow.Add(StudioBrand.Button("Retro Crisp", () => { PocketGridCartridgeService.ApplyJuicePreset(activePalette, "Retro Crisp"); RebuildTabBody(); }, false, "Snappy, subtle retro camera shake & bounce"));
+                topRow.Add(StudioBrand.Button("Heavy 3D", () => { PocketGridCartridgeService.ApplyJuicePreset(activePalette, "Heavy 3D"); RebuildTabBody(); }, false, "Big punchy 3D camera shake & heavy impact"));
+                topRow.Add(StudioBrand.Button("Funky Bounce", () => { PocketGridCartridgeService.ApplyJuicePreset(activePalette, "Funky Bounce"); RebuildTabBody(); }, false, "Extra stretchy cartoon squash-and-stretch bounce"));
+                studioCard.Add(topRow);
+
+                // Feedback Event Selector Pills
+                var cueEntries = new (string Label, FeedbackCueSO Cue)[]
+                {
+                    ("Enemy Hit", activePalette.onEnemyHit),
+                    ("Enemy Defeated", activePalette.onEnemyDefeated),
+                    ("Pickup Coin", activePalette.onPickupCoin),
+                    ("Pickup Key", activePalette.onPickupKey),
+                    ("Chest / Door Open", activePalette.onInteractSuccess),
+                    ("Player Attack", activePalette.onPlayerAttack),
+                    ("Player Dash", activePalette.onPlayerDash),
+                    ("Exit Portal", activePalette.onTriggerActivated)
+                }.Where(x => x.Cue != null).ToList();
+
+                if (cueEntries.Count > 0)
+                {
+                    selectedJuiceCueIndex = Mathf.Clamp(selectedJuiceCueIndex, 0, cueEntries.Count - 1);
+
+                    var pillRow = new VisualElement();
+                    pillRow.AddToClassList("ttgs-row");
+                    pillRow.style.marginBottom = 10;
+                    for (int i = 0; i < cueEntries.Count; i++)
+                    {
+                        int capturedIdx = i;
+                        var btn = StudioBrand.Button(
+                            cueEntries[i].Label,
+                            () => { selectedJuiceCueIndex = capturedIdx; RebuildTabBody(); },
+                            primary: i == selectedJuiceCueIndex);
+                        pillRow.Add(btn);
+                    }
+                    studioCard.Add(pillRow);
+
+                    RenderFeedbackCueVisualEditor(studioCard, cueEntries[selectedJuiceCueIndex].Label, cueEntries[selectedJuiceCueIndex].Cue);
+                }
+
+                juiceSpotlightHost = studioCard;
+                scroll.Add(studioCard);
             }
 
-            // 2D / 3D Prefab Swap Cards
-            scroll.Add(StudioBrand.Label("Block Visuals (2D & 3D Prefabs)", "pg-hub-heading", StudioBrand.Heading));
+            // 2. Block Visuals Grid: 2D Sprite Tile + Interactive 3D Prop Viewport Side-by-Side!
+            scroll.Add(StudioBrand.Label("Block Visuals (Live 2D Sprite & 3D Prop Cases)", "pg-hub-heading", StudioBrand.Heading));
+            scroll.Add(StudioBrand.Label(
+                "Every Block has a 2D case and a live 3D case. Drag inside any 3D case to spin it, or drag & drop a new Prefab onto any case!",
+                "pg-hub-sub"));
+
+            var blocksGrid = new VisualElement();
+            blocksGrid.AddToClassList("pg-visual-blocks-grid");
+
             foreach (var def in database.AllHotspots().Where(h => h != null))
             {
                 var captured = def;
                 var card = new VisualElement();
                 card.AddToClassList("pg-card");
+                card.AddToClassList("pg-visual-block-card");
 
                 var headerRow = new VisualElement();
                 headerRow.style.flexDirection = FlexDirection.Row;
                 headerRow.style.alignItems = Align.Center;
-                headerRow.style.marginBottom = 6;
+                headerRow.style.marginBottom = 8;
 
                 Texture iconTex = HotspotEditorStyle.Icon(captured);
                 if (iconTex != null)
                 {
                     var img = new Image { image = iconTex, scaleMode = ScaleMode.ScaleToFit };
-                    img.style.width = 24;
-                    img.style.height = 24;
+                    img.style.width = 22;
+                    img.style.height = 22;
                     img.style.marginRight = 8;
                     headerRow.Add(img);
                 }
 
-                headerRow.Add(StudioBrand.Label($"{captured.displayName}  ({PocketGridVocabulary.KindLabel(captured.Kind)})", "pg-card-title", StudioBrand.Heading));
+                headerRow.Add(StudioBrand.Label(captured.displayName, "pg-card-title", StudioBrand.Heading));
+                var kindBadge = StudioBrand.Label(PocketGridVocabulary.KindLabel(captured.Kind).ToUpperInvariant(), "pg-tooltip-badge", StudioBrand.Mono);
+                kindBadge.style.marginLeft = 8;
+                kindBadge.style.marginBottom = 0;
+                headerRow.Add(kindBadge);
                 card.Add(headerRow);
 
-                var p2d = new ObjectField("2D Prefab (TopDown2D)")
-                {
-                    objectType = typeof(GameObject),
-                    allowSceneObjects = false,
-                    value = captured.prefab2D
-                };
-                p2d.RegisterValueChangedCallback(e =>
-                {
-                    Undo.RecordObject(captured, "Assign 2D Prefab");
-                    captured.prefab2D = e.newValue as GameObject;
-                    EditorUtility.SetDirty(captured);
-                });
-                card.Add(p2d);
+                // Side-by-side 2D Sprite Case + 3D Interactive Prop Case!
+                var tilesRow = new VisualElement();
+                tilesRow.AddToClassList("pg-preview-pair-row");
 
-                var p3d = new ObjectField("3D Prefab (Default3D)")
-                {
-                    objectType = typeof(GameObject),
-                    allowSceneObjects = false,
-                    value = captured.prefab
-                };
-                p3d.RegisterValueChangedCallback(e =>
-                {
-                    Undo.RecordObject(captured, "Assign 3D Prefab");
-                    captured.prefab = e.newValue as GameObject;
-                    EditorUtility.SetDirty(captured);
-                });
-                card.Add(p3d);
+                var tile2D = new SpriteTexturePreviewTile(
+                    "2D SPRITE",
+                    captured.prefab2D,
+                    typeof(GameObject),
+                    newObj =>
+                    {
+                        Undo.RecordObject(captured, "Assign 2D Prefab");
+                        captured.prefab2D = newObj as GameObject;
+                        EditorUtility.SetDirty(captured);
+                    },
+                    previewHeight: 118f);
+                tilesRow.Add(tile2D);
 
-                scroll.Add(card);
+                var tile3D = new Interactive3DPreviewTile(
+                    "3D PROP",
+                    captured.prefab,
+                    typeof(GameObject),
+                    newObj =>
+                    {
+                        Undo.RecordObject(captured, "Assign 3D Prefab");
+                        captured.prefab = newObj as GameObject;
+                        EditorUtility.SetDirty(captured);
+                    },
+                    viewportHeight: 118f);
+                tilesRow.Add(tile3D);
+
+                card.Add(tilesRow);
+
+                if (juiceSpotlightHost == null) juiceSpotlightHost = card;
+                blocksGrid.Add(card);
             }
+
+            scroll.Add(blocksGrid);
+        }
+
+        private static void RenderFeedbackCueVisualEditor(VisualElement parent, string eventName, FeedbackCueSO cue)
+        {
+            if (cue == null) return;
+
+            // Top visual media row: Audio Waveform Tile + Live 3D Particle Viewport Tile!
+            var mediaRow = new VisualElement();
+            mediaRow.AddToClassList("pg-preview-pair-row");
+            mediaRow.style.marginBottom = 10;
+
+            AudioClip currentClip = cue.audioCue != null ? cue.audioCue.PickClip() : null;
+            var waveTile = new AudioWaveformPreviewTile(
+                $"AUDIO WAVE · {eventName.ToUpperInvariant()}",
+                currentClip,
+                cue.audioCue != null
+                    ? newClip =>
+                    {
+                        Undo.RecordObject(cue.audioCue, "Change Audio Clip");
+                        cue.audioCue.clips = newClip != null ? new[] { newClip } : Array.Empty<AudioClip>();
+                        EditorUtility.SetDirty(cue.audioCue);
+                    }
+                    : (Action<AudioClip>)null);
+            mediaRow.Add(waveTile);
+
+            var vfxTile = new Interactive3DPreviewTile(
+                "3D PARTICLES (LIVE)",
+                cue.particlePrefab,
+                typeof(ParticleSystem),
+                newObj =>
+                {
+                    Undo.RecordObject(cue, "Change Particle Prefab");
+                    cue.particlePrefab = newObj as ParticleSystem;
+                    EditorUtility.SetDirty(cue);
+                },
+                viewportHeight: 118f);
+            mediaRow.Add(vfxTile);
+
+            parent.Add(mediaRow);
+
+            // Pop-Up Feedback Typography & Live Preview Section!
+            var popupBox = new VisualElement();
+            popupBox.AddToClassList("pg-popup-studio-box");
+
+            var popupHeader = new VisualElement();
+            popupHeader.style.flexDirection = FlexDirection.Row;
+            popupHeader.style.alignItems = Align.Center;
+            popupHeader.style.justifyContent = Justify.SpaceBetween;
+            popupHeader.style.marginBottom = 6;
+            popupHeader.Add(StudioBrand.Label("Pop-Up Feedback Text (Above Characters)", "pg-card-title", StudioBrand.Heading));
+
+            // Live Pop-Up Preview Stage
+            var previewStage = new VisualElement();
+            previewStage.AddToClassList("pg-popup-preview-stage");
+            var previewLabel = new Label(string.IsNullOrWhiteSpace(cue.popupText) ? "+10!" : cue.popupText);
+            previewLabel.AddToClassList("pg-popup-preview-label");
+            previewStage.Add(previewLabel);
+
+            void RefreshPopupPreview()
+            {
+                previewLabel.text = string.IsNullOrWhiteSpace(cue.popupText) ? "(no pop-up text)" : cue.popupText;
+                previewLabel.style.fontSize = Mathf.Clamp(cue.popupFontSize, 14, 72);
+                previewLabel.style.color = cue.popupTextColor;
+                previewLabel.style.unityTextOutlineWidth = Mathf.Max(0f, cue.popupOutlineWidth);
+                previewLabel.style.unityTextOutlineColor = cue.popupOutlineColor;
+                previewLabel.style.unityFontDefinition = cue.popupFont != null
+                    ? FontDefinition.FromFont(cue.popupFont)
+                    : StyleKeyword.Null;
+            }
+
+            void AnimatePopupPreview()
+            {
+                RefreshPopupPreview();
+                float peak = Mathf.Clamp(cue.popupBounceScale, 1.05f, 2.2f);
+                previewLabel.style.scale = new Scale(new Vector2(peak, peak));
+                previewLabel.schedule.Execute(() => previewLabel.style.scale = new Scale(Vector2.one)).ExecuteLater(140);
+                if (cue.audioCue != null)
+                {
+                    var clip = cue.audioCue.PickClip();
+                    if (clip != null) PocketGridCartridgeService.PreviewAudioClip(clip);
+                }
+            }
+
+            var testPopBtn = StudioBrand.Button("▶ Test Pop!", AnimatePopupPreview, true, "Preview the pop-up text bounce & SFX!");
+            popupHeader.Add(testPopBtn);
+            popupBox.Add(popupHeader);
+            popupBox.Add(previewStage);
+            RefreshPopupPreview();
+
+            // Quick fun word presets ("+10!", "HUGEE!", "POW!", "CRIT!", "BOOM!")
+            var presetsRow = new VisualElement();
+            presetsRow.AddToClassList("ttgs-row");
+            presetsRow.style.marginBottom = 6;
+            presetsRow.Add(StudioBrand.Label("Quick Words:", "ttgs-toolbar-label", StudioBrand.Mono));
+
+            var textField = new TextField("Pop-Up Text")
+            {
+                value = cue.popupText ?? "",
+                tooltip = "Text that pops above the character (leave empty for none)"
+            };
+            textField.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Edit Pop-Up Text");
+                cue.popupText = e.newValue;
+                EditorUtility.SetDirty(cue);
+                RefreshPopupPreview();
+            });
+
+            string[] funWords = { "+10!", "HUGEE!", "POW!", "CRIT!", "BOOM!", "NICE!" };
+            foreach (string word in funWords)
+            {
+                string capturedWord = word;
+                var chip = new Button(() =>
+                {
+                    Undo.RecordObject(cue, "Pick Pop-Up Preset");
+                    cue.popupText = capturedWord;
+                    textField.SetValueWithoutNotify(capturedWord);
+                    EditorUtility.SetDirty(cue);
+                    AnimatePopupPreview();
+                }) { text = capturedWord };
+                chip.AddToClassList("pg-preview-mini-btn");
+                presetsRow.Add(chip);
+            }
+            popupBox.Add(presetsRow);
+            popupBox.Add(textField);
+
+            // Typography Picker (3 built-in studio fonts + custom Font asset picker)
+            var fontRow = new VisualElement();
+            fontRow.AddToClassList("ttgs-row");
+            fontRow.style.marginTop = 4;
+            fontRow.style.marginBottom = 4;
+            fontRow.Add(StudioBrand.Label("Typography:", "ttgs-toolbar-label", StudioBrand.Mono));
+
+            var fontField = new ObjectField("Custom Font")
+            {
+                objectType = typeof(Font),
+                allowSceneObjects = false,
+                value = cue.popupFont,
+                tooltip = "Pick any TTF/OTF Font in your Unity project"
+            };
+            fontField.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Change Pop-Up Font");
+                cue.popupFont = e.newValue as Font;
+                EditorUtility.SetDirty(cue);
+                RefreshPopupPreview();
+            });
+
+            void AddFontPreset(string label, Font fontAsset)
+            {
+                if (fontAsset == null) return;
+                var b = new Button(() =>
+                {
+                    Undo.RecordObject(cue, "Select Pop-Up Typography");
+                    cue.popupFont = fontAsset;
+                    fontField.SetValueWithoutNotify(fontAsset);
+                    EditorUtility.SetDirty(cue);
+                    AnimatePopupPreview();
+                }) { text = label };
+                b.AddToClassList("pg-preview-mini-btn");
+                b.style.unityFontDefinition = FontDefinition.FromFont(fontAsset);
+                fontRow.Add(b);
+            }
+
+            AddFontPreset("Arcade Bold", StudioBrand.Heading);
+            AddFontPreset("Clean Sans", StudioBrand.Body);
+            AddFontPreset("Retro Mono", StudioBrand.Mono);
+            popupBox.Add(fontRow);
+            popupBox.Add(fontField);
+
+            // Size & Outline controls
+            var sizeSlider = new SliderInt("Pop-Up Size (px)", 14, 72) { value = Mathf.Clamp(cue.popupFontSize, 14, 72), showInputField = true };
+            sizeSlider.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Resize Pop-Up Text");
+                cue.popupFontSize = e.newValue;
+                EditorUtility.SetDirty(cue);
+                RefreshPopupPreview();
+            });
+            popupBox.Add(sizeSlider);
+
+            var outlineSlider = new Slider("Text Outline Width", 0f, 6f) { value = cue.popupOutlineWidth, showInputField = true };
+            outlineSlider.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Edit Pop-Up Outline");
+                cue.popupOutlineWidth = e.newValue;
+                EditorUtility.SetDirty(cue);
+                RefreshPopupPreview();
+            });
+            popupBox.Add(outlineSlider);
+
+            var colorRow = new VisualElement();
+            colorRow.AddToClassList("pg-preview-pair-row");
+
+            var textColField = new ColorField("Text Color") { value = cue.popupTextColor, showAlpha = false };
+            textColField.style.flexGrow = 1;
+            textColField.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Edit Pop-Up Color");
+                cue.popupTextColor = e.newValue;
+                EditorUtility.SetDirty(cue);
+                RefreshPopupPreview();
+            });
+            colorRow.Add(textColField);
+
+            var outColField = new ColorField("Outline Color") { value = cue.popupOutlineColor, showAlpha = false };
+            outColField.style.flexGrow = 1;
+            outColField.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Edit Pop-Up Outline Color");
+                cue.popupOutlineColor = e.newValue;
+                EditorUtility.SetDirty(cue);
+                RefreshPopupPreview();
+            });
+            colorRow.Add(outColField);
+            popupBox.Add(colorRow);
+
+            parent.Add(popupBox);
+
+            // Character Hit Outline Effect + Screen Shake section!
+            var hitBox = new VisualElement();
+            hitBox.AddToClassList("pg-popup-studio-box");
+            hitBox.style.marginTop = 8;
+            hitBox.Add(StudioBrand.Label("Hit Impact: Character Outline + Screen Shake", "pg-card-title", StudioBrand.Heading));
+
+            var outlineToggle = new Toggle("Character Hit Outline Effect (in addition to Hit Flash & Shake)")
+            {
+                value = cue.triggerHitOutline,
+                tooltip = "Flashes a bold colored silhouette outline around the hit character!"
+            };
+            outlineToggle.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Toggle Hit Outline");
+                cue.triggerHitOutline = e.newValue;
+                EditorUtility.SetDirty(cue);
+            });
+            hitBox.Add(outlineToggle);
+
+            var hitColField = new ColorField("Hit Outline Color") { value = cue.hitOutlineColor, showAlpha = false };
+            hitColField.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Change Hit Outline Color");
+                cue.hitOutlineColor = e.newValue;
+                EditorUtility.SetDirty(cue);
+            });
+            hitBox.Add(hitColField);
+
+            var hitThickSlider = new Slider("Hit Outline Thickness", 0.02f, 0.25f) { value = cue.hitOutlineThickness, showInputField = true };
+            hitThickSlider.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Change Hit Outline Thickness");
+                cue.hitOutlineThickness = e.newValue;
+                EditorUtility.SetDirty(cue);
+            });
+            hitBox.Add(hitThickSlider);
+
+            var shakeSlider = new Slider("Camera Screen Shake", 0f, 0.8f) { value = cue.cameraShakeIntensity, showInputField = true };
+            shakeSlider.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(cue, "Change Screen Shake");
+                cue.cameraShakeIntensity = e.newValue;
+                EditorUtility.SetDirty(cue);
+            });
+            hitBox.Add(shakeSlider);
+
+            parent.Add(hitBox);
+        }
+
+        // =========================================================================
+        // TAB 4: BEGINNER SETTINGS & SAFETY
+        // =========================================================================
+
+        private void BuildSettingsTab()
+        {
+            var scroll = new ScrollView();
+            scroll.AddToClassList("pg-hub-scroll");
+            scroll.Add(PocketGridPreferences.BuildSettingsContent(
+                onSettingsChanged: RebuildAll,
+                onReplayTour: LaunchTutorialOverlay));
+            tabBodyHost.Add(scroll);
         }
     }
 }

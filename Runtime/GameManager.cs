@@ -52,6 +52,9 @@ namespace PocketGrid.Runtime
         private IntVariable Health => playerData != null ? playerData.health : health;
         private IntVariable Coins => playerData != null ? playerData.coins : coins;
         private StringSetVariable Keys => playerData != null ? playerData.keys : keys;
+        public IntVariable CoinsVariable => Coins;
+        public IntVariable HealthVariable => Health;
+        public StringSetVariable KeysVariable => Keys;
         internal event Action PlayerDataChanged;
 
         public GameDatabase Database => database;
@@ -109,6 +112,12 @@ namespace PocketGrid.Runtime
             Material floorMat)
         {
             playerData = data;
+            if (data != null)
+            {
+                if (data.coins != null) coins = data.coins;
+                if (data.health != null) health = data.health;
+                if (data.keys != null) keys = data.keys;
+            }
             database = db;
             eventChannel = levelEvents;
             audioChannel = audioEvents;
@@ -119,8 +128,28 @@ namespace PocketGrid.Runtime
             PlayerDataChanged?.Invoke();
         }
 
+        /// <summary>
+        /// Ensures Coins, Health, and Keys Shared Runtime State slots stay synced with PlayerData.
+        /// Returns true if any reference was filled or updated.
+        /// </summary>
+        public bool SyncSharedRuntimeState()
+        {
+            if (playerData == null) return false;
+            bool changed = false;
+            if (coins == null && playerData.coins != null) { coins = playerData.coins; changed = true; }
+            if (health == null && playerData.health != null) { health = playerData.health; changed = true; }
+            if (keys == null && playerData.keys != null) { keys = playerData.keys; changed = true; }
+            return changed;
+        }
+
+        private void OnValidate()
+        {
+            SyncSharedRuntimeState();
+        }
+
         private void Awake()
         {
+            SyncSharedRuntimeState();
             floorPropertyBlock = new MaterialPropertyBlock();
             fallbackPropertyBlock = new MaterialPropertyBlock();
             EnsureSpawnedRoot();

@@ -66,6 +66,26 @@ namespace PocketGrid.Editor
             guideListHost.Clear();
             guideContentHost.Clear();
 
+            guideListHost.Add(StudioBrand.Label("START HERE", "pg-palette-group-title", StudioBrand.Mono));
+
+            var glossaryBtn = StudioBrand.Button("Plain-English Glossary", () =>
+            {
+                activeGuideId = "glossary";
+                RebuildContent();
+            }, primary: activeGuideId == "glossary");
+            glossaryBtn.style.unityTextAlign = TextAnchor.MiddleLeft;
+            glossaryBtn.style.marginBottom = 4;
+            guideListHost.Add(glossaryBtn);
+
+            var contactsBtn = StudioBrand.Button("Contacts & Free Help <3", () =>
+            {
+                activeGuideId = "contacts";
+                RebuildContent();
+            }, primary: activeGuideId == "contacts");
+            contactsBtn.style.unityTextAlign = TextAnchor.MiddleLeft;
+            contactsBtn.style.marginBottom = 8;
+            guideListHost.Add(contactsBtn);
+
             guideListHost.Add(StudioBrand.Label("QUICK GUIDES", "pg-palette-group-title", StudioBrand.Mono));
             foreach (var g in BlockHelpCatalog.Guides)
             {
@@ -83,7 +103,6 @@ namespace PocketGrid.Editor
             guideListHost.Add(StudioBrand.Label("BLOCK REFERENCE", "pg-palette-group-title", StudioBrand.Mono));
             foreach (HotspotKind kind in Enum.GetValues(typeof(HotspotKind)))
             {
-                var tip = BlockHelpCatalog.ForKind(kind);
                 string key = "kind:" + kind;
                 var btn = StudioBrand.Button(PocketGridVocabulary.KindLabel(kind) + " Block", () =>
                 {
@@ -95,7 +114,15 @@ namespace PocketGrid.Editor
                 guideListHost.Add(btn);
             }
 
-            if (activeGuideId.StartsWith("kind:") && Enum.TryParse(activeGuideId.Substring(5), out HotspotKind parsedKind))
+            if (activeGuideId == "glossary")
+            {
+                RenderGlossary();
+            }
+            else if (activeGuideId == "contacts")
+            {
+                RenderContacts();
+            }
+            else if (activeGuideId.StartsWith("kind:") && Enum.TryParse(activeGuideId.Substring(5), out HotspotKind parsedKind))
             {
                 RenderBlockTip(BlockHelpCatalog.ForKind(parsedKind));
             }
@@ -103,6 +130,59 @@ namespace PocketGrid.Editor
             {
                 RenderMicroGuide(BlockHelpCatalog.FindGuide(activeGuideId));
             }
+
+            if (activeGuideId != "contacts")
+            {
+                var helpFooter = new VisualElement();
+                helpFooter.style.marginTop = 14;
+                helpFooter.Add(PocketGridSupport.BuildSupportBannerCard());
+                guideContentHost.Add(helpFooter);
+            }
+        }
+
+        private void RenderGlossary()
+        {
+            guideContentHost.Add(StudioBrand.Label("Plain-English Glossary", "pg-hub-heading", StudioBrand.Heading));
+            guideContentHost.Add(StudioBrand.Label(
+                "Game engines are full of scary words. Here is what every term in PocketGrid actually means in everyday English!",
+                "pg-hub-sub"));
+
+            foreach (var entry in BlockHelpCatalog.Glossary)
+            {
+                var card = new VisualElement();
+                card.AddToClassList("pg-card");
+                card.Add(StudioBrand.Label(entry.WhereYouSeeIt.ToUpperInvariant(), "pg-tooltip-badge", StudioBrand.Mono));
+                card.Add(StudioBrand.Label(entry.Term, "pg-card-title", StudioBrand.Heading));
+                card.Add(StudioBrand.Label(entry.PlainEnglish, "pg-help-body"));
+                guideContentHost.Add(card);
+            }
+
+            var actions = new VisualElement();
+            actions.AddToClassList("ttgs-row");
+            actions.style.marginTop = 8;
+            actions.Add(StudioBrand.Button("Replay Big-Arrow Walkthrough", PocketGridStudioWindow.StartBeginnerTour, true));
+            actions.Add(StudioBrand.Button("Open Beginner Settings", PocketGridSettingsWindow.Open, false));
+            guideContentHost.Add(actions);
+        }
+
+        private void RenderContacts()
+        {
+            guideContentHost.Add(StudioBrand.Label("Contacts & Free Beginner Help", "pg-hub-heading", StudioBrand.Heading));
+            guideContentHost.Add(StudioBrand.Label(
+                "PocketGrid Lite stays FREE FOREVER <3 — and a PocketGrid license includes free personal help directly from the creator!",
+                "pg-hub-sub"));
+            guideContentHost.Add(PocketGridSupport.BuildSupportBannerCard());
+
+            var actions = new VisualElement();
+            actions.AddToClassList("ttgs-row");
+            actions.style.marginTop = 8;
+            actions.Add(StudioBrand.Button("Replay Big-Arrow Walkthrough", PocketGridStudioWindow.StartBeginnerTour, true));
+            actions.Add(StudioBrand.Button("Read Plain-English Glossary", () =>
+            {
+                activeGuideId = "glossary";
+                RebuildContent();
+            }, false));
+            guideContentHost.Add(actions);
         }
 
         private void RenderMicroGuide(BlockHelpCatalog.MicroGuide guide)
@@ -124,6 +204,7 @@ namespace PocketGrid.Editor
             actions.style.marginTop = 8;
             actions.Add(StudioBrand.Button("Open Cartridge Hub", PocketGridStudioWindow.OpenHub, true));
             actions.Add(StudioBrand.Button("Open Map Blockout", PocketGridStudioWindow.OpenMap));
+            actions.Add(StudioBrand.Button("Replay Big-Arrow Tour", PocketGridStudioWindow.StartBeginnerTour));
             guideContentHost.Add(actions);
         }
 

@@ -86,6 +86,16 @@ namespace PocketGrid.Runtime
                 punch.TriggerPunch(cue.punchStrength, cue.punchDuration);
             }
 
+            if (cue.triggerHitOutline && target != null)
+            {
+                HitFlashEffect hitEffect = target.GetComponent<HitFlashEffect>();
+                if (hitEffect == null)
+                {
+                    hitEffect = target.gameObject.AddComponent<HitFlashEffect>();
+                }
+                hitEffect.TriggerHitOutline(cue.hitOutlineDuration, cue.hitOutlineColor, cue.hitOutlineThickness);
+            }
+
             if (cue.particlePrefab != null)
             {
                 ObjectPool<ParticleSystem> pool = GetOrCreatePool(cue.particlePrefab);

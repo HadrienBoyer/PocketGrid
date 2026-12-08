@@ -256,8 +256,13 @@ namespace PocketGrid.Editor
             var soko = gmGo.AddComponent<SokoBananaController>();
             soko.ConfigureReferences(gm, activeHotspots, feedbackEvents, palette);
 
+            var presenter = gmGo.AddComponent<PocketGridFeedbackPresenter>();
+            presenter.SetChannel(feedbackEvents);
+
             var hud = gmGo.AddComponent<PocketGridHud>();
             hud.ConfigureReferences(gm, playerData.coins, playerData.health, playerData.keys, levelEvents, puzzleMode: true);
+
+            PocketGridSceneValidator.VerifyAndRepairGameManager(gm);
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();

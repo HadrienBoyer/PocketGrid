@@ -432,3 +432,422 @@
     background-color: #354B41;
     border-color: #F36B3F;
 }
+
+/* Play Mode Safety Banner */
+.pg-playmode-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background-color: #4A2A16;
+    border-bottom-width: 2px;
+    border-bottom-color: #F36B3F;
+}
+
+.pg-playmode-banner-text {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: #FFE4B8;
+    white-space: normal;
+    flex-grow: 1;
+}
+
+/* First Two Games (2D + 3D) Group & Magic Callout */
+.pg-two-games-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    border-radius: 12px;
+}
+
+.pg-magic-callout {
+    background-color: #20332B;
+    border-width: 2px;
+    border-color: #F36B3F;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+}
+
+/* Beginner Hints, Safety Lock & Settings */
+.pg-beginner-hint {
+    font-size: 11px;
+    color: #A5B8AC;
+    white-space: normal;
+    margin-top: 2px;
+    margin-bottom: 6px;
+}
+
+.pg-safety-card {
+    border-width: 2px;
+    border-color: #E09B3D;
+    background-color: #28271E;
+}
+
+.pg-safety-note {
+    font-size: 12px;
+    color: #FFE1B0;
+    white-space: normal;
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.pg-caution-banner {
+    background-color: #4B2C17;
+    border-width: 1px;
+    border-color: #E09B3D;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+}
+
+.pg-setting-toggle {
+    margin-top: 4px;
+    margin-bottom: 2px;
+    -unity-font-style: bold;
+    color: #F5F3ED;
+}
+
+/* Creator Support & Contacts Banner */
+.pg-support-banner {
+    background-color: #1D2C26;
+    border-width: 2px;
+    border-color: #4A6D5C;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 8px;
+    margin-bottom: 12px;
+}
+
+.pg-free-badge {
+    align-self: flex-start;
+    font-size: 10px;
+    -unity-font-style: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background-color: #265C3B;
+    color: #B7FFD1;
+    margin-bottom: 6px;
+}
+
+.pg-contact-meta {
+    font-size: 11px;
+    color: #9EB5A8;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.pg-contact-strip {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.pg-contact-strip > Button {
+    margin-right: 6px;
+    margin-bottom: 4px;
+}
+
+.pg-discord-btn {
+    background-color: #5865F2;
+    color: #FFFFFF;
+    border-width: 1px;
+    border-color: #7983F5;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+.pg-discord-btn:hover {
+    background-color: #6E7AF5;
+}
+
+.pg-mail-btn {
+    background-color: #F36B3F;
+    color: #FFFFFF;
+    border-width: 1px;
+    border-color: #FF8D69;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+.pg-mail-btn:hover {
+    background-color: #FF8D69;
+}
+
+/* Big-Arrow Interactive Beginner Tutorial Overlay */
+.pg-tutorial-overlay {
+    overflow: hidden;
+}
+
+.pg-tutorial-card {
+    background-color: #151F1B;
+    border-width: 3px;
+    border-color: #FFD166;
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+
+.pg-tutorial-step-pill {
+    font-size: 10px;
+    -unity-font-style: bold;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background-color: #F36B3F;
+    color: #141C19;
+}
+
+.pg-tutorial-skip-btn {
+    background-color: transparent;
+    border-width: 0;
+    color: #9FB0A6;
+    font-size: 11px;
+    padding: 2px 6px;
+}
+
+.pg-tutorial-skip-btn:hover {
+    color: #FFFFFF;
+}
+
+.pg-tutorial-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: #F5F3ED;
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.pg-tutorial-body {
+    font-size: 12px;
+    color: #D2DFD6;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.pg-tutorial-arrow-caption {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: #FFD166;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.pg-tutorial-tip-box {
+    background-color: #202E28;
+    border-left-width: 3px;
+    border-left-color: #2ECC71;
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+}
+
+.pg-tutorial-tip-text {
+    font-size: 11px;
+    color: #C8E6D2;
+    white-space: normal;
+}
+
+.pg-tutorial-showcase {
+    background-color: #1E2E27;
+    border-width: 2px;
+    border-color: #2ECC71;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 4px;
+    margin-bottom: 10px;
+}
+
+.pg-tutorial-dots {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.pg-tutorial-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    border-width: 0;
+    padding: 0;
+    margin-left: 4px;
+    margin-right: 4px;
+    background-color: #35473E;
+}
+
+.pg-tutorial-dot-done {
+    background-color: #2ECC71;
+}
+
+.pg-tutorial-dot-active {
+    width: 22px;
+    background-color: #FFD166;
+}
+
+/* Visual 3D Prop / 2D Sprite / Particle / Audio Waveform Preview Tiles */
+.pg-visual-blocks-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.pg-visual-block-card {
+    width: 440px;
+    max-width: 100%;
+    margin-right: 12px;
+    margin-bottom: 12px;
+}
+
+.pg-preview-pair-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.pg-preview-tile {
+    flex-grow: 1;
+    min-width: 185px;
+    background-color: #151E1A;
+    border-width: 2px;
+    border-color: #32463D;
+    border-radius: 8px;
+    margin-right: 8px;
+    margin-bottom: 6px;
+    overflow: hidden;
+}
+
+.pg-preview-tile:hover {
+    border-color: #6B947E;
+}
+
+.pg-preview-tile-drop {
+    border-color: #FFD166;
+    background-color: #213029;
+}
+
+.pg-preview-tile-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 7px;
+    background-color: #1D2923;
+    border-bottom-width: 1px;
+    border-bottom-color: #2B3B33;
+}
+
+.pg-preview-badge {
+    font-size: 9px;
+    -unity-font-style: bold;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background-color: #5C3222;
+    color: #FFD1B8;
+}
+
+.pg-preview-badge-2d {
+    background-color: #234D38;
+    color: #B4F5CE;
+}
+
+.pg-preview-badge-audio {
+    background-color: #2C3E5E;
+    color: #BFD9FF;
+}
+
+.pg-preview-mini-btn {
+    background-color: #293A32;
+    color: #E7F0EA;
+    border-width: 1px;
+    border-color: #3F574C;
+    border-radius: 4px;
+    padding: 2px 7px;
+    margin-left: 3px;
+    margin-right: 2px;
+    font-size: 10px;
+    -unity-font-style: bold;
+    min-height: 20px;
+}
+
+.pg-preview-mini-btn:hover {
+    background-color: #395146;
+    border-color: #F36B3F;
+}
+
+.pg-preview-mini-play {
+    background-color: #257A48;
+    border-color: #2ECC71;
+    color: #FFFFFF;
+}
+
+.pg-preview-mini-play:hover {
+    background-color: #2ECC71;
+}
+
+.pg-preview-3d-viewport {
+    width: 100%;
+    background-color: #101714;
+}
+
+.pg-preview-2d-stage {
+    width: 100%;
+    background-color: #101714;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+}
+
+.pg-waveform-canvas {
+    width: 100%;
+    height: 118px;
+    background-color: #0E1512;
+}
+
+.pg-preview-tile-footer {
+    padding: 4px 8px;
+    background-color: #1A2420;
+    border-top-width: 1px;
+    border-top-color: #2A3831;
+}
+
+.pg-preview-name {
+    font-size: 10px;
+    color: #C5D4CB;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Pop-Up Feedback Typography & Hit Outline Studio */
+.pg-popup-studio-box {
+    background-color: #19231F;
+    border-width: 1px;
+    border-color: #304239;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.pg-popup-preview-stage {
+    min-height: 76px;
+    background-color: #0F1613;
+    border-width: 1px;
+    border-color: #2C3D34;
+    border-radius: 6px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    padding: 8px;
+    overflow: hidden;
+}
+
+.pg-popup-preview-label {
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    transition-duration: 0.14s;
+}
+
+
