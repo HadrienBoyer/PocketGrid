@@ -134,12 +134,12 @@ namespace PocketGrid.Editor
             slime.rewardCoins = 5;
 
             var key = CreateBlockInternal<PickableDefinition>(db, folder + "/Blocks", "Golden Key", new Color(1f, 0.84f, 0.25f));
-            key.action = PickableAction.AddKey;
+            key.action = PickableAction.Key;
             key.itemKey = "gold_key";
             key.amount = 1;
 
             var chest = CreateBlockInternal<InteractableDefinition>(db, folder + "/Blocks", "Locked Chest", new Color(0.88f, 0.58f, 0.20f));
-            chest.action = InteractableAction.OpenChest;
+            chest.action = InteractableAction.Bonus;
             chest.requiredKeyId = "gold_key";
 
             var portal = CreateBlockInternal<TriggerDefinition>(db, folder + "/Blocks", "Exit Portal", new Color(0.22f, 0.88f, 0.96f));
@@ -208,8 +208,9 @@ namespace PocketGrid.Editor
                     room.placements.Add(new HotspotPlacement
                     {
                         definitionId = p.definitionId,
-                        cell = p.cell,
-                        rotationY = p.rotationY,
+                        x = p.x,
+                        y = p.y,
+                        rotationQuarterTurns = p.rotationQuarterTurns,
                         overrideLabel = p.overrideLabel,
                         enabled = p.enabled
                     });
@@ -332,7 +333,8 @@ namespace PocketGrid.Editor
             level.placements.Add(new HotspotPlacement
             {
                 definitionId = def.Id,
-                cell = new Vector2Int(x, y),
+                x = x,
+                y = y,
                 enabled = true
             });
         }
@@ -405,7 +407,7 @@ namespace PocketGrid.Editor
                 camGo.transform.position = new Vector3(12f, 14f, -4f);
                 camGo.transform.rotation = Quaternion.Euler(50f, 0f, 0f);
                 var cam3D = camGo.AddComponent<DungeonCamera3D>();
-                cam3D.ConfigureReferences(gm, feedbackEvents);
+                cam3D.ConfigureReferences(activeHotspots, feedbackEvents);
 
                 var lightGo = new GameObject("Key Light");
                 var light = lightGo.AddComponent<Light>();
