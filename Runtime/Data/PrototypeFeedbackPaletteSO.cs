@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/PrototypeFeedbackPaletteSO.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Feedback/Prototype Feedback Palette")]
+    [CreateAssetMenu(menuName = "PocketGrid/Feedback/Prototype Feedback Palette")]
     public sealed class PrototypeFeedbackPaletteSO : ScriptableObject
     {
         [Header("Level & Spawning")]

@@ -228,7 +228,7 @@ namespace TappyTale.PocketGrid
             AddTab(bar, "Hub", activeMode == "Hub", PocketGridHubWindow.Open);
             AddTab(bar, "1. Map Blockout", activeMode == "Map", () => PocketGridMapWindow.Open());
             AddTab(bar, "2. Blocks & Rules", activeMode == "Blocks", () => PocketGridBlocksWindow.Open());
-            AddTab(bar, "3. World Flow", activeMode == "Flow", () => EditorApplication.ExecuteMenuItem("Tools/Tappy Tale/Streamer/Open Graph"));
+            AddTab(bar, "3. World Flow", activeMode == "Flow", () => EditorApplication.ExecuteMenuItem("Tools/PocketGrid/3. World Flow"));
             AddTab(bar, "4. Juice & FX", activeMode == "Juice", () => PocketGridJuiceWindow.Open());
 
             var spacer = new VisualElement();

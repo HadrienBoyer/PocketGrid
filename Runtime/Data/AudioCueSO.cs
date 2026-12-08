@@ -4,7 +4,7 @@ using UnityEngine.Audio;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/AudioCueSO.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Audio/Audio Cue")]
+    [CreateAssetMenu(menuName = "PocketGrid/Audio/Audio Cue")]
     public sealed class AudioCueSO : ScriptableObject
     {
         public AudioClip[] clips;

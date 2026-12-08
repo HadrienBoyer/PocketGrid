@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/BossDefinition.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Boss")]
+    [CreateAssetMenu(menuName = "PocketGrid/Boss")]
     public sealed class BossDefinition : HotspotDefinition
     {
         public override HotspotKind Kind => HotspotKind.Boss;

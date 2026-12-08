@@ -11,7 +11,7 @@ namespace TappyTale.GameEditor.Data
     }
 
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/ItemDefinition.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Studio/Item")]
+    [CreateAssetMenu(menuName = "PocketGrid/Item")]
     public sealed class ItemDefinition : IdentifiedAsset
     {
         public string displayName = "New Item";

@@ -6,7 +6,7 @@ namespace TappyTale.GameEditor.Data
     /// Grid-authored solid wall, pillar, torch, or decorative prop block.
     /// </summary>
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/World.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Wall or Obstacle")]
+    [CreateAssetMenu(menuName = "PocketGrid/Wall or Obstacle")]
     public sealed class ObstacleDefinition : HotspotDefinition
     {
         public override HotspotKind Kind => HotspotKind.Obstacle;

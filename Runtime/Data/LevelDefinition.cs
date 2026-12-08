@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/LevelDefinition.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Level")]
+    [CreateAssetMenu(menuName = "PocketGrid/Level")]
     public sealed class LevelDefinition : IdentifiedAsset
     {
         public string displayName = "New Level";

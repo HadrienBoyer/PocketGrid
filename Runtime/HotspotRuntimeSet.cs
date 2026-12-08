@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TappyTale.Runtime
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/HotspotRuntimeSet.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Runtime Sets/Hotspot Runtime Set")]
+    [CreateAssetMenu(menuName = "PocketGrid/Runtime Sets/Hotspot Runtime Set")]
     public sealed class HotspotRuntimeSet : RuntimeSet<HotspotRuntimeBinding>
     {
         public HotspotRuntimeBinding FindFirstOfKind(HotspotKind kind)

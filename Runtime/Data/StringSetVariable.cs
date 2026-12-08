@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/StringSetVariable.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Signals/String Set Variable")]
+    [CreateAssetMenu(menuName = "PocketGrid/Signals/String Set Variable")]
     public sealed class StringSetVariable : ScriptableObject
     {
         [SerializeField] private List<string> initialValues = new List<string>();

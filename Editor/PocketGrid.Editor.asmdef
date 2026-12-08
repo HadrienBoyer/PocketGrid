@@ -1,0 +1,13 @@
+{
+    "name": "PocketGrid.Editor",
+    "rootNamespace": "TappyTale",
+    "references": [
+        "PocketGrid.Data",
+        "PocketGrid.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}

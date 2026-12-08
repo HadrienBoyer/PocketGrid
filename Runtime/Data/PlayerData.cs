@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/PlayerDefinition.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Player Data")]
+    [CreateAssetMenu(menuName = "PocketGrid/Player Data")]
     public sealed class PlayerData : ScriptableObject
     {
         // The variables hold per-run values and notify listeners when gameplay changes them.

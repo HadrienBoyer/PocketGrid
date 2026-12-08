@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/PlayerDefinition.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Player")]
+    [CreateAssetMenu(menuName = "PocketGrid/Player")]
     public sealed class PlayerDefinition : HotspotDefinition
     {
         public override HotspotKind Kind => HotspotKind.Player;

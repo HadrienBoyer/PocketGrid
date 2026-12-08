@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/AudioEventChannel.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Audio/Audio Event Channel")]
+    [CreateAssetMenu(menuName = "PocketGrid/Audio/Audio Event Channel")]
     public sealed class AudioEventChannel : ScriptableObject
     {
         public event Action<AudioCueSO, Vector3> CueRequested;

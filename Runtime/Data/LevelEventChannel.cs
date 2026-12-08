@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/LevelEventChannel.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Signals/Level Event")]
+    [CreateAssetMenu(menuName = "PocketGrid/Signals/Level Event")]
     public sealed class LevelEventChannel : ScriptableObject
     {
         public event Action<string> Raised;

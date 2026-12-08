@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/TriggerDefinition.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Trigger")]
+    [CreateAssetMenu(menuName = "PocketGrid/Trigger")]
     public sealed class TriggerDefinition : HotspotDefinition
     {
         public override HotspotKind Kind => HotspotKind.Trigger;

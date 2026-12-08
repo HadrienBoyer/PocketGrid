@@ -34,7 +34,7 @@ namespace TappyTale.Streamer
     }
 
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/StreamerGraph.png")]
-    [CreateAssetMenu(fileName = "StreamerGraph", menuName = "Tappy Tale/Streamer Graph")]
+    [CreateAssetMenu(fileName = "StreamerGraph", menuName = "PocketGrid/World Flow Graph")]
     public sealed class StreamerGraph : ScriptableObject
     {
         [Tooltip("Scene loaded by the Start node when the graph begins.")]

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/PickableDefinition.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Pickable")]
+    [CreateAssetMenu(menuName = "PocketGrid/Pickable")]
     public sealed class PickableDefinition : HotspotDefinition
     {
         public override HotspotKind Kind => HotspotKind.Pickable;

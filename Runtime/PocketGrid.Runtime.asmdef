@@ -1,7 +1,12 @@
 {
-    "name": "TappyTale.Data",
-    "rootNamespace": "TappyTale.GameEditor.Data",
-    "references": [],
+    "name": "PocketGrid.Runtime",
+    "rootNamespace": "TappyTale.Runtime",
+    "references": [
+        "PocketGrid.Data",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

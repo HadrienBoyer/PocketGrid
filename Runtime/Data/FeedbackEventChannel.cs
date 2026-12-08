@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/FeedbackEventChannel.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Feedback/Feedback Event Channel")]
+    [CreateAssetMenu(menuName = "PocketGrid/Feedback/Feedback Event Channel")]
     public sealed class FeedbackEventChannel : ScriptableObject
     {
         public event Action<FeedbackCueSO, Vector3, Transform> Requested;

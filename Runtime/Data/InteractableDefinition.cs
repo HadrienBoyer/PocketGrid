@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/InteractableDefinition.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Interactable")]
+    [CreateAssetMenu(menuName = "PocketGrid/Interactable")]
     public sealed class InteractableDefinition : HotspotDefinition
     {
         public override HotspotKind Kind => HotspotKind.Interactable;

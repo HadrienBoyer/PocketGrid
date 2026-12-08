@@ -19,13 +19,13 @@ namespace TappyTale.Streamer.Editor
         private ToolbarMenu startSceneMenu;
         private ObjectField databaseField;
 
-        [MenuItem("Tools/Tappy Tale/Streamer/Open Graph", false, 300)]
+        [MenuItem("Tools/PocketGrid/3. World Flow", false, 300)]
         private static void Open()
         {
             GetWindow<StreamerGraphWindow>("Streamer").Show();
         }
 
-        [MenuItem("Tools/Tappy Tale/Streamer/New Graph", false, 301)]
+        [MenuItem("Tools/PocketGrid/New World Flow Graph", false, 301)]
         private static void CreateGraph()
         {
             string path = EditorUtility.SaveFilePanelInProject("Create Streamer Graph", "StreamerGraph", "asset", "Choose a location for the graph.");

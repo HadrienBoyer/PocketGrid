@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/IntVariable.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Signals/Int Variable")]
+    [CreateAssetMenu(menuName = "PocketGrid/Signals/Int Variable")]
     public sealed class IntVariable : ScriptableObject
     {
         [SerializeField] private int initialValue;

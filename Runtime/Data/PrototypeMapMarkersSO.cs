@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace TappyTale.GameEditor.Data
 {
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Feedback/Map Marker Profile")]
+    [CreateAssetMenu(menuName = "PocketGrid/Feedback/Map Marker Profile")]
     public sealed class PrototypeMapMarkersSO : ScriptableObject
     {
         public enum Shape { Ring, Diamond, Hexagon, Square }

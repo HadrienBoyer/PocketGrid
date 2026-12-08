@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TappyTale.GameEditor.Data
 {
     [Icon("Packages/com.tappytale.pocketgrid/Editor/Studio/Icons/GameDatabase.png")]
-    [CreateAssetMenu(menuName = "Tappy Tale/Game Editor/Database")]
+    [CreateAssetMenu(menuName = "PocketGrid/Database")]
     public sealed class GameDatabase : IdentifiedAsset
     {
         public string gameTitle = "Untitled Game";

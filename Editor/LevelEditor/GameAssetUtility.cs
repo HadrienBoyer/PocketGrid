@@ -9,7 +9,7 @@ namespace TappyTale.LevelEditor
 {
     public static class GameAssetUtility
     {
-        public const string ProjectRoot = "Assets/TappyTaleGameStudio";
+        public const string ProjectRoot = "Assets/PocketGrid";
         public const string Root = ProjectRoot + "/GameData";
         public static string AssetFolder => Root + "/Generated";
 
