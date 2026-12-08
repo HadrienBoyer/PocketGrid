@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using PocketGrid.Data;
 using UnityEngine;
@@ -119,7 +120,7 @@ namespace PocketGrid.Runtime
         {
             if (ActiveHealth != null) ActiveHealth.Changed += HandleHealthChanged;
             if (ActiveCoins != null) ActiveCoins.Changed += HandleStatChanged;
-            if (ActiveKeys != null) ActiveKeys.Changed += RefreshHud;
+            if (ActiveKeys != null) ActiveKeys.Changed += HandleKeysChanged;
             if (eventChannel != null) eventChannel.Raised += HandleLevelEvent;
             if (gameManager != null) gameManager.LevelLoaded += HandleLevelLoaded;
         }
@@ -128,12 +129,13 @@ namespace PocketGrid.Runtime
         {
             if (ActiveHealth != null) ActiveHealth.Changed -= HandleHealthChanged;
             if (ActiveCoins != null) ActiveCoins.Changed -= HandleStatChanged;
-            if (ActiveKeys != null) ActiveKeys.Changed -= RefreshHud;
+            if (ActiveKeys != null) ActiveKeys.Changed -= HandleKeysChanged;
             if (eventChannel != null) eventChannel.Raised -= HandleLevelEvent;
             if (gameManager != null) gameManager.LevelLoaded -= HandleLevelLoaded;
         }
 
         private void HandleStatChanged(int _) => RefreshHud();
+        private void HandleKeysChanged(IReadOnlyCollection<string> _) => RefreshHud();
 
         private void HandleHealthChanged(int newHp)
         {
@@ -150,7 +152,7 @@ namespace PocketGrid.Runtime
             RefreshHud();
         }
 
-        private void HandleLevelEvent(string eventName, Vector3 _)
+        private void HandleLevelEvent(string eventName)
         {
             if (string.IsNullOrEmpty(eventName)) return;
             if (eventName == "prototype.won" || eventName == "pocketgrid.won" || eventName == "chest.opened")
