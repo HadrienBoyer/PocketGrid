@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+*.csproj
+*.sln
+*.user
+*.pidb
+*.booproj
+.vs/
+.idea/
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/

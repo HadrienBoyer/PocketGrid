@@ -1,0 +1,434 @@
+/* PocketGrid Lite — PICO-8 inspired beginner-friendly UI Toolkit styling */
+
+.pg-window {
+    flex-grow: 1;
+    background-color: #1B2420;
+    color: #F5F3ED;
+    font-size: 13px;
+}
+
+/* Top PICO-8 Mode Navigation Bar */
+.pg-nav-bar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 48px;
+    padding-left: 12px;
+    padding-right: 12px;
+    background-color: #141C19;
+    border-bottom-width: 2px;
+    border-bottom-color: #F36B3F;
+}
+
+.pg-brand-pill {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 12px;
+    padding-right: 12px;
+    border-right-width: 1px;
+    border-right-color: #2E3D35;
+}
+
+.pg-brand-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #F5F3ED;
+    letter-spacing: 1px;
+}
+
+.pg-nav-tab {
+    background-color: transparent;
+    color: #B4C0B7;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-bottom-color: transparent;
+    border-radius: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-right: 4px;
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.pg-nav-tab:hover {
+    color: #F5F3ED;
+    background-color: #212E28;
+}
+
+.pg-nav-tab-active {
+    color: #F36B3F;
+    border-bottom-color: #F36B3F;
+    background-color: #1D2823;
+}
+
+.pg-play-btn {
+    background-color: #27AE60;
+    color: #FFFFFF;
+    border-width: 1px;
+    border-color: #2ECC71;
+    border-radius: 5px;
+    padding-left: 12px;
+    padding-right: 12px;
+    min-height: 30px;
+    margin-left: 6px;
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.pg-play-btn:hover {
+    background-color: #2ECC71;
+}
+
+.pg-play-3d-btn {
+    background-color: #F36B3F;
+    color: #FFFFFF;
+    border-width: 1px;
+    border-color: #FF8D69;
+    border-radius: 5px;
+    padding-left: 12px;
+    padding-right: 12px;
+    min-height: 30px;
+    margin-left: 6px;
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.pg-play-3d-btn:hover {
+    background-color: #FF8D69;
+}
+
+/* Hub Cartridge Cards */
+.pg-hub-scroll {
+    flex-grow: 1;
+    padding: 18px;
+}
+
+.pg-hub-heading {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: #F5F3ED;
+    margin-bottom: 4px;
+}
+
+.pg-hub-sub {
+    font-size: 12px;
+    color: #A7B5AC;
+    margin-bottom: 16px;
+    white-space: normal;
+}
+
+.pg-cartridge-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.pg-cartridge-card {
+    width: 280px;
+    background-color: #23302A;
+    border-width: 2px;
+    border-color: #35473E;
+    border-radius: 10px;
+    padding: 12px;
+    margin-right: 14px;
+    margin-bottom: 14px;
+    justify-content: space-between;
+}
+
+.pg-cartridge-card:hover {
+    border-color: #F36B3F;
+    background-color: #27362F;
+}
+
+.pg-cartridge-card-dashed {
+    width: 220px;
+    background-color: #1A231F;
+    border-width: 2px;
+    border-color: #3E5248;
+    border-radius: 10px;
+    padding: 16px;
+    margin-right: 14px;
+    margin-bottom: 14px;
+    align-items: center;
+    justify-content: center;
+}
+
+.pg-cartridge-thumb {
+    height: 128px;
+    border-radius: 6px;
+    background-color: #141C19;
+    margin-bottom: 10px;
+    border-width: 1px;
+    border-color: #32443B;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.pg-cartridge-badge {
+    align-self: flex-start;
+    font-size: 10px;
+    -unity-font-style: bold;
+    padding-left: 7px;
+    padding-right: 7px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    background-color: #32473D;
+    color: #DDF3E4;
+}
+
+.pg-cartridge-badge-3d {
+    background-color: #6B3222;
+    color: #FFD5C4;
+}
+
+.pg-cartridge-badge-funky {
+    background-color: #5E4E18;
+    color: #FFF0A8;
+}
+
+.pg-cartridge-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #F5F3ED;
+    margin-bottom: 4px;
+}
+
+.pg-cartridge-desc {
+    font-size: 12px;
+    color: #B4C2B9;
+    white-space: normal;
+    margin-bottom: 12px;
+}
+
+.pg-cartridge-actions {
+    flex-direction: row;
+    align-items: center;
+}
+
+.pg-cartridge-actions > Button {
+    flex-grow: 1;
+    margin-left: 0;
+    margin-right: 6px;
+}
+
+/* Status Footer Pills */
+.pg-status-footer {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    background-color: #141C19;
+    border-top-width: 1px;
+    border-top-color: #2E3D35;
+}
+
+.pg-status-pill {
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-radius: 12px;
+    background-color: #244734;
+    color: #A9F0C4;
+    font-size: 11px;
+    -unity-font-style: bold;
+    margin-right: 8px;
+}
+
+.pg-status-pill-warn {
+    background-color: #5C3A1E;
+    color: #FFD19A;
+}
+
+/* Chunky Pictogram Palette (Map Blockout) */
+.pg-palette-pane {
+    width: 248px;
+    flex-shrink: 0;
+    background-color: #17201C;
+    border-right-width: 1px;
+    border-right-color: #2E3D35;
+    padding: 10px;
+}
+
+.pg-palette-group-title {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: #96A89D;
+    margin-top: 8px;
+    margin-bottom: 6px;
+    letter-spacing: 0.6px;
+}
+
+.pg-palette-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.pg-block-tile {
+    width: 104px;
+    height: 104px;
+    background-color: #222F29;
+    border-width: 2px;
+    border-color: #34463D;
+    border-radius: 8px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+    padding: 6px;
+    align-items: center;
+    justify-content: center;
+}
+
+.pg-block-tile:hover {
+    background-color: #2A3B33;
+    border-color: #7FA38D;
+}
+
+.pg-block-tile-active {
+    background-color: #2E3B34;
+    border-color: #F36B3F;
+    border-width: 3px;
+}
+
+.pg-block-tile-icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 4px;
+}
+
+.pg-block-tile-name {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: #F5F3ED;
+    -unity-text-align: middle-center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 92px;
+}
+
+.pg-block-tile-bar {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 4px;
+    height: 4px;
+    border-radius: 2px;
+}
+
+/* Rich Floating Tooltip Popover */
+.pg-rich-tooltip {
+    position: absolute;
+    width: 270px;
+    background-color: #101714;
+    border-width: 2px;
+    border-color: #F36B3F;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.pg-tooltip-badge {
+    align-self: flex-start;
+    font-size: 9px;
+    -unity-font-style: bold;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background-color: #2A3B33;
+    color: #FFB08E;
+    margin-bottom: 4px;
+}
+
+.pg-tooltip-title {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #F5F3ED;
+    margin-bottom: 4px;
+}
+
+.pg-tooltip-body {
+    font-size: 12px;
+    color: #C7D3CB;
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.pg-tooltip-hint {
+    font-size: 11px;
+    color: #F36B3F;
+    -unity-font-style: bold;
+}
+
+/* Level Coach Bar */
+.pg-coach-bar {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 12px;
+    background-color: #203229;
+    border-top-width: 1px;
+    border-top-color: #365243;
+}
+
+.pg-coach-bar-warn {
+    background-color: #3D2A1B;
+    border-top-color: #8A5328;
+}
+
+.pg-coach-text {
+    flex-grow: 1;
+    font-size: 12px;
+    color: #E5F0E8;
+    white-space: normal;
+}
+
+/* Minimalist Right Inspector + Help Box */
+.pg-right-pane {
+    width: 275px;
+    flex-shrink: 0;
+    background-color: #17201C;
+    border-left-width: 1px;
+    border-left-color: #2E3D35;
+    padding: 12px;
+}
+
+.pg-card {
+    background-color: #212E28;
+    border-width: 1px;
+    border-color: #32443B;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.pg-card-title {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #F5F3ED;
+    margin-bottom: 6px;
+}
+
+.pg-help-body {
+    font-size: 12px;
+    color: #C4D0C8;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.pg-link-btn {
+    background-color: #2A3B33;
+    color: #FFB08E;
+    border-width: 1px;
+    border-color: #466052;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+.pg-link-btn:hover {
+    background-color: #354B41;
+    border-color: #F36B3F;
+}
